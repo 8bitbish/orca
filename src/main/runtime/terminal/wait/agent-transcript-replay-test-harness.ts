@@ -7,6 +7,7 @@ import { appendNormalizedToTailBuffer } from '../output/tail/terminal-tail-buffe
 import { buildPreview } from '../output/tail/terminal-tail-state'
 import { buildTerminalWaitText } from './terminal-wait-tail-state'
 import { visibleNonBlankTerminalLines } from '../output/tail/terminal-tail-read'
+import { TerminalLineRing } from '../output/tail/terminal-line-ring'
 
 const DEFAULT_CHUNK_CHARS = 64
 
@@ -70,7 +71,7 @@ export async function* replayTranscript(
 ): AsyncGenerator<TranscriptReplayFrame> {
   const chunks = typeof data === 'string' ? splitTranscriptIntoChunks(data) : data
   const emulator = new HeadlessEmulator({ cols, rows })
-  let lines: string[] = []
+  let lines = new TerminalLineRing()
   let partialLine = ''
   let pendingAnsi = ''
   let redrawCursor: ReturnType<typeof appendNormalizedToTailBuffer>['redrawCursor'] = null
