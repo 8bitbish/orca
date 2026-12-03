@@ -10,6 +10,7 @@ import {
   type NativeChatProjectRepoRow,
   type NativeChatProjectWorktreeRow
 } from '../../../../src/shared/native-chat-project-target'
+import { translate } from '../../i18n/mobile-i18n'
 import type { MobileHostRepoIcon } from '../../host-screen/host-screen-reply-schema'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import {
@@ -124,15 +125,16 @@ function liveLine(
   if (!top) {
     return null
   }
-  const text = agentDisplayLabel(top.row, now).replace(/\s+/g, ' ').trim()
+  const text = agentDisplayLabel(top.row, now, translate).replace(/\s+/g, ' ').trim()
   if (!text) {
     return null
   }
-  const ago = formatTimeAgo(agentRowTimeAt(top.row), now)
+  const ago = formatTimeAgo(agentRowTimeAt(top.row), now, translate)
+  const justNow = ago === translate('worktree.agentRowDisplay.justNow', 'just now')
   const time =
     status === 'working' || status === 'needs-you'
-      ? `for ${ago === 'just now' ? '<1m' : ago}`
-      : ago === 'just now'
+      ? `for ${justNow ? '<1m' : ago}`
+      : justNow
         ? 'just now'
         : `${ago} ago`
   return { text, time }

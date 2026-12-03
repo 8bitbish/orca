@@ -4,7 +4,6 @@ import {
   Modal,
   PanResponder,
   Pressable,
-  StyleSheet,
   Text,
   View,
   type AccessibilityActionEvent,
@@ -12,14 +11,16 @@ import {
 } from 'react-native'
 import { ChevronsLeftRight, X } from 'lucide-react-native'
 import type { NativeChatProofMedia } from '../../../../src/shared/native-chat-proof-card-payload'
-import { colors, radii, spacing } from '../../theme/mobile-theme'
+import { radii, spacing } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import {
   MOBILE_NATIVE_CHAT_PROOF_COMPARE_START,
   mobileNativeChatProofComparePosition,
   stepMobileNativeChatProofComparePosition
 } from './mobile-native-chat-proof-compare'
 import type { ProofTileRect } from './mobile-native-chat-proof-image-tiles'
-import { proofItemLabel, proofStyles } from './MobileNativeChatProofParts'
+import { proofItemLabel, proofStylesSheet } from './MobileNativeChatProofParts'
 import { ProofZoomableImage } from './MobileNativeChatProofZoomableImage'
 import { useMobileNativeChatProofFile } from './use-mobile-native-chat-proof-media'
 
@@ -59,6 +60,9 @@ function ViewerFrame({
   onLayout?: (event: LayoutChangeEvent) => void
   children: ReactNode
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
+  const proofStyles = useThemedStyles(proofStylesSheet)
   return (
     <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.backdrop} onLayout={onLayout}>
@@ -121,6 +125,8 @@ function CompareDivider({
   width: number
   onChange: (position: number) => void
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const live = useRef({ position, width, onChange, start: 0 })
   live.current = { ...live.current, position, width, onChange }
   const responder = useMemo(
@@ -181,6 +187,8 @@ export function ProofCompareViewer({
   initial?: ProofViewerMode
   onClose: () => void
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const proofStyles = useThemedStyles(proofStylesSheet)
   const [mode, setMode] = useState<ProofViewerMode>(initial)
   const [position, setPosition] = useState(MOBILE_NATIVE_CHAT_PROOF_COMPARE_START)
   const [width, setWidth] = useState(0)
@@ -266,7 +274,7 @@ export function ProofCompareViewer({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   backdrop: { flex: 1, backgroundColor: colors.bgBase },
   top: {
     position: 'absolute',
@@ -326,4 +334,4 @@ const styles = StyleSheet.create({
   compareLabel: { top: spacing.xl * 2 + 52 },
   beforeTag: { left: spacing.lg },
   afterTag: { right: spacing.lg }
-})
+}))

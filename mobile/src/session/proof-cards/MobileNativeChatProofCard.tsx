@@ -21,7 +21,9 @@ import { parseNativeChatProofCard } from '../../../../src/shared/native-chat-pro
 import { nativeChatProjectCardKey } from '../../../../src/shared/native-chat-project-card-choice'
 import { NATIVE_CHAT_WORKTREE_LINK_SCHEME } from '../../../../src/shared/native-chat-project-target'
 import { openExternalLink } from '../../platform/external-links/external-link'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
+import { radii, spacing, typography, type MobilePalette } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import {
   MobileNativeChatMessageIdContext,
   MobileNativeChatProjectsContext
@@ -49,6 +51,7 @@ const KIND_LABELS: Record<NativeChatProofKind, string> = {
 
 // Chosen at render, not from module tables, so a test's partial icon mock still loads the card.
 function KindIcon({ kind }: { kind: NativeChatProofKind }): React.JSX.Element {
+  const colors = useMobileColors()
   const props = { size: 12, color: colors.textSecondary }
   switch (kind) {
     case 'web':
@@ -66,7 +69,8 @@ function KindIcon({ kind }: { kind: NativeChatProofKind }): React.JSX.Element {
 }
 
 function CheckIcon({ tone }: { tone: NativeChatProofCheck['tone'] }): React.JSX.Element {
-  const props = { size: 14, color: CHECK_COLORS[tone] }
+  const colors = useMobileColors()
+  const props = { size: 14, color: checkColor(tone, colors) }
   switch (tone) {
     case 'pass':
       return <CircleCheck {...props} />
@@ -79,14 +83,16 @@ function CheckIcon({ tone }: { tone: NativeChatProofCheck['tone'] }): React.JSX.
   }
 }
 
-const CHECK_COLORS: Record<NativeChatProofCheck['tone'], string> = {
-  pass: colors.statusGreen,
-  fail: colors.statusAmber,
-  unchecked: colors.textMuted,
-  neutral: colors.textMuted
+function checkColor(tone: NativeChatProofCheck['tone'], colors: MobilePalette): string {
+  return tone === 'pass'
+    ? colors.statusGreen
+    : tone === 'fail'
+      ? colors.statusAmber
+      : colors.textMuted
 }
 
 function KindBadge({ kind }: { kind: NativeChatProofKind }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   return (
     <View style={styles.kind}>
       <KindIcon kind={kind} />
@@ -98,6 +104,7 @@ function KindBadge({ kind }: { kind: NativeChatProofKind }): React.JSX.Element {
 /** Passing results read as normal text; a failure is warned, anything unchecked greyed.
  *  A row the card cut to fit shows its full text on a tap. */
 function ProofCheckRow({ check }: { check: NativeChatProofCheck }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   const [expanded, setExpanded] = useState(false)
   const unchecked = check.tone === 'unchecked'
   const label = expanded ? (check.full?.label ?? check.label) : check.label
@@ -132,6 +139,7 @@ function ProofChecks({
   checks: readonly NativeChatProofCheck[]
   hidden: number
 }): React.JSX.Element | null {
+  const styles = useThemedStyles(stylesSheet)
   if (checks.length === 0 && hidden === 0) {
     return null
   }
@@ -152,6 +160,8 @@ function ProofLinks({
   links: readonly NativeChatProofLink[]
   hidden: number
 }): React.JSX.Element | null {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   if (links.length === 0 && hidden === 0) {
     return null
   }
@@ -189,6 +199,7 @@ export function MobileNativeChatProofCard({
   source: string
   fallback: ReactNode
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   const chat = useContext(MobileNativeChatProjectsContext)
   const messageId = useContext(MobileNativeChatMessageIdContext)
   const card = useMemo(() => parseNativeChatProofCard(source), [source])
@@ -232,7 +243,7 @@ export function MobileNativeChatProofCard({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   card: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,
@@ -296,4 +307,4 @@ const styles = StyleSheet.create({
   },
   linkText: { color: colors.textPrimary, fontSize: typography.metaSize, fontWeight: '500' },
   pressed: { backgroundColor: colors.bgPanel }
-})
+}))

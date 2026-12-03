@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import { Pressable, StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native'
-import { colors, typography } from '../theme/mobile-theme'
+import { typography } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import {
   inlineViewBaselineShift,
   MarkdownProseSizeContext,
@@ -27,6 +28,7 @@ export function MobileInlineCode({
   /** Set for a file path, which opens the file. */
   onPress?: () => void
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   const selectable = useContext(MarkdownSelectableContext)
   const proseSize = useContext(MarkdownProseSizeContext)
   if (selectable || code.length > MAX_BOXED_LENGTH || code.includes('\n')) {
@@ -57,7 +59,7 @@ export function MobileInlineCode({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   box: {
     paddingHorizontal: 5,
     marginHorizontal: 1,
@@ -68,4 +70,4 @@ const styles = StyleSheet.create({
   },
   code: { fontFamily: typography.monoFamily, color: colors.textPrimary },
   link: { color: colors.accentBlue }
-})
+}))

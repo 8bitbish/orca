@@ -6,7 +6,9 @@ import type {
   NativeChatSlackImageResult,
   NativeChatSlackImageVariant
 } from '../../../../src/shared/native-chat-slack-image-contract'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { MobileNativeChatSlackContext } from './mobile-native-chat-slack-context'
 
 const THUMB_HEIGHT = 96
@@ -60,6 +62,7 @@ function Thumbnail({
   image: NativeChatSlackImage
   onOpen: (thumbnail: NativeChatSlackImageResult) => void
 }): React.JSX.Element | null {
+  const styles = useThemedStyles(stylesSheet)
   const loaded = useSlackImage(image.path, 'thumbnail')
   // A missing, refused or unreadable image is left out.
   if (loaded === null) {
@@ -90,6 +93,8 @@ function FullSize({
   thumbnail: NativeChatSlackImageResult
   onClose: () => void
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const full = useSlackImage(image.path, 'full')
   const shown = full ?? thumbnail
   return (
@@ -138,6 +143,7 @@ export function MobileNativeChatSlackImages({
 }: {
   images: readonly NativeChatSlackImage[]
 }): React.JSX.Element | null {
+  const styles = useThemedStyles(stylesSheet)
   const [open, setOpen] = useState<{ index: number; thumbnail: NativeChatSlackImageResult } | null>(
     null
   )
@@ -157,7 +163,7 @@ export function MobileNativeChatSlackImages({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   thumb: {
     height: THUMB_HEIGHT,
@@ -184,4 +190,4 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     padding: spacing.sm
   }
-})
+}))

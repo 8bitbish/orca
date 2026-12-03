@@ -1,12 +1,13 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import {
   parseSlackMrkdwn,
   type SlackMrkdwnNode
 } from '../../../../src/shared/native-chat-slack-mrkdwn'
 import type { NativeChatSlackNamesResult } from '../../../../src/shared/native-chat-slack-names-contract'
 import { openExternalLink } from '../../platform/external-links/external-link'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { MobileNativeChatSlackTargetChip } from './MobileNativeChatSlackChip'
 
 // `names` labels mentions that carry only an id.
@@ -32,7 +33,14 @@ function plainLength(nodes: readonly SlackMrkdwnNode[]): number {
   return length
 }
 
-function renderNode(node: SlackMrkdwnNode, key: string, workspace: Workspace): ReactNode {
+type MrkdwnStyles = ReturnType<typeof stylesSheet.resolve>
+
+function renderNode(
+  node: SlackMrkdwnNode,
+  key: string,
+  workspace: Workspace,
+  styles: MrkdwnStyles
+): ReactNode {
   const domain = workspace.domain === undefined ? {} : { domain: workspace.domain }
   switch (node.type) {
     case 'text':
@@ -44,7 +52,9 @@ function renderNode(node: SlackMrkdwnNode, key: string, workspace: Workspace): R
     case 'strike':
       return (
         <Text key={key} style={styles[node.type]}>
-          {node.children.map((child, index) => renderNode(child, `${key}.${index}`, workspace))}
+          {node.children.map((child, index) =>
+            renderNode(child, `${key}.${index}`, workspace, styles)
+          )}
         </Text>
       )
     case 'code':
@@ -153,6 +163,7 @@ export function MobileNativeChatSlackMrkdwn({
   workspace: Workspace
   collapsible?: boolean
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   const nodes = useMemo(() => parseSlackMrkdwn(source), [source])
   const parts = useMemo(() => segments(nodes), [nodes])
   const breaks = nodes.filter((node) => node.type === 'break').length
@@ -181,7 +192,7 @@ export function MobileNativeChatSlackMrkdwn({
             numberOfLines={clamped ? COLLAPSED_LINES : undefined}
           >
             {segment.nodes.map((node, nodeIndex) =>
-              renderNode(node, `${segment.key}.${nodeIndex}`, workspace)
+              renderNode(node, `${segment.key}.${nodeIndex}`, workspace, styles)
             )}
           </Text>
         )
@@ -201,7 +212,7 @@ export function MobileNativeChatSlackMrkdwn({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   root: { gap: spacing.xs },
   prose: { color: colors.textPrimary, fontSize: typography.bodySize, lineHeight: 20 },
   bold: { fontWeight: '700' },
@@ -221,4 +232,4 @@ const styles = StyleSheet.create({
   link: { color: colors.accentBlue, textDecorationLine: 'underline' },
   toggle: { alignSelf: 'flex-start' },
   toggleText: { color: colors.textSecondary, fontSize: typography.metaSize, fontWeight: '500' }
-})
+}))

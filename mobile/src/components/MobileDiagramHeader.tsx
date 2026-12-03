@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, Code2, Copy } from 'lucide-react-native'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useClipboardWriter } from '../platform/clipboard/clipboard'
-import { colors, spacing, typography } from '../theme/mobile-theme'
+import { spacing, typography } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 
 const COPIED_RESET_MS = 1500
 
@@ -19,6 +21,8 @@ export function MobileDiagramHeader({
   showSource: boolean
   onToggleSource: () => void
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const clipboard = useClipboardWriter()
   // Three states: a refused write must not read as copied.
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -81,7 +85,7 @@ export function MobileDiagramHeader({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   strip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -110,4 +114,4 @@ const styles = StyleSheet.create({
   },
   actionOn: { backgroundColor: colors.bgRaised },
   actionText: { color: colors.textSecondary, fontSize: 11 }
-})
+}))

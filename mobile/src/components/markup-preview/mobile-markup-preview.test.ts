@@ -49,14 +49,14 @@ describe('mobile markup preview', () => {
   it('pins exactly the bundled engine in the CSP', () => {
     const expected = `sha256-${createHash('sha256').update(MARKUP_PREVIEW_ENGINE_JS, 'utf8').digest('base64')}`
     expect(MARKUP_PREVIEW_ENGINE_HASH).toBe(expected)
-    const csp = cspOf(buildMobileMarkupPreviewDocument('<p>x</p>', 'html'))
+    const csp = cspOf(buildMobileMarkupPreviewDocument('<p>x</p>', 'html', 'dark'))
     const scriptSrc = csp.split('; ').find((directive) => directive.startsWith('script-src'))
     expect(scriptSrc).toBe(`script-src '${expected}'`)
     expect(csp).toContain("default-src 'none'")
   })
 
   it('keeps agent markup inert until the engine sanitizes it', () => {
-    const doc = buildMobileMarkupPreviewDocument(HOSTILE, 'widget')
+    const doc = buildMobileMarkupPreviewDocument(HOSTILE, 'widget', 'dark')
     // The JSON block and the engine; the markup's own </script> cannot open a third.
     expect(doc.match(/<script/gi)).toHaveLength(2)
     expect(doc).not.toContain('<script>alert')
@@ -65,7 +65,7 @@ describe('mobile markup preview', () => {
   // DOMPurify's own stripping is not exercised here: under happy-dom it leaves scripts in
   // place (desktop's preview test says the same), so that half is checked on a real WebView.
   it('strips network references and reports its height', () => {
-    const posted = runEngine(buildMobileMarkupPreviewDocument(HOSTILE, 'html'))
+    const posted = runEngine(buildMobileMarkupPreviewDocument(HOSTILE, 'html', 'dark'))
     const body = document.body
     expect(Array.from(body.querySelectorAll('img'), (img) => img.getAttribute('src'))).toEqual([
       'data:image/png;base64,AAAA'

@@ -5,8 +5,10 @@ import type {
   ImageThumbnailBox,
   ImageThumbnailFrame
 } from '../../../../src/shared/image-thumbnail-frame'
-import { colors, spacing } from '../../theme/mobile-theme'
-import { PROOF_STRIP_HEIGHT, proofStyles } from './MobileNativeChatProofParts'
+import { spacing } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { PROOF_STRIP_HEIGHT, proofStylesSheet } from './MobileNativeChatProofParts'
 
 /** A strip tile: one height, a width that follows the image within these bounds (desktop's). */
 export const PROOF_STRIP_BOX: ImageThumbnailBox = {
@@ -29,6 +31,7 @@ export function ProofFramedImage({
   frame: Pick<ImageThumbnailFrame, 'width' | 'height' | 'fit'>
   label?: string
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   if (frame.fit === 'top' && width && height && width > 0 && height > 0) {
     return (
       <View style={[styles.crop, { width: frame.width, height: frame.height }]}>
@@ -53,6 +56,9 @@ export function ProofFramedImage({
 
 /** Fades the bottom of a top-cropped image and says there is more below. */
 export function ProofTallCue(): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
+  const proofStyles = useThemedStyles(proofStylesSheet)
   return (
     <View pointerEvents="none" style={styles.cue}>
       <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
@@ -73,7 +79,7 @@ export function ProofTallCue(): React.JSX.Element {
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   crop: { overflow: 'hidden' },
   cue: {
     position: 'absolute',
@@ -87,4 +93,4 @@ const styles = StyleSheet.create({
   },
   cuePill: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   cueText: { color: colors.textPrimary, fontSize: 11, fontWeight: '500' }
-})
+}))

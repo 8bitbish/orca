@@ -3,7 +3,9 @@ import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-nativ
 import { useVideoPlayer, VideoView } from 'expo-video'
 import { Maximize2 } from 'lucide-react-native'
 import type { NativeChatProofMedia } from '../../../../src/shared/native-chat-proof-card-payload'
-import { colors, spacing } from '../../theme/mobile-theme'
+import { spacing } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import {
   mobileNativeChatProofAspect,
   mobileNativeChatProofFrame
@@ -14,7 +16,7 @@ import {
   ProofPlaceholder,
   ProofSkeleton,
   proofItemLabel,
-  proofStyles
+  proofStylesSheet
 } from './MobileNativeChatProofParts'
 import { useMobileNativeChatProofFile } from './use-mobile-native-chat-proof-media'
 import {
@@ -58,6 +60,9 @@ function ProofVideoPlayer({
   uri: string
   label: string
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
+  const proofStyles = useThemedStyles(proofStylesSheet)
   const player = useVideoPlayer(uri, (created) => {
     created.muted = true
     created.loop = true
@@ -156,7 +161,7 @@ export function ProofVideo({ item }: { item: NativeChatProofMedia }): React.JSX.
 
 const PROOF_VIDEO_LOADING_HEIGHT = 196
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   videoFrame: { backgroundColor: colors.bgBase },
   openArea: {
     ...StyleSheet.absoluteFill,
@@ -165,4 +170,4 @@ const styles = StyleSheet.create({
     padding: spacing.sm
   },
   openBadge: { position: 'relative', width: 28, height: 28 }
-})
+}))

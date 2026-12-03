@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Animated, StyleSheet, Text, View } from 'react-native'
 import { ImageOff, VideoOff } from 'lucide-react-native'
 import type { NativeChatProofMedia } from '../../../../src/shared/native-chat-proof-card-payload'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { MobileNativeChatProofMediaRefusal } from './mobile-native-chat-proof-media-loader'
 import { ProofToggleLabel, proofExpandableProps } from './MobileNativeChatProofOverflow'
 
@@ -69,6 +71,8 @@ export function ProofPlaceholder({
   reason: MobileNativeChatProofMediaRefusal
   inStrip?: boolean
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const Icon = item.type === 'video' ? VideoOff : ImageOff
   const title = mobileNativeChatProofPlaceholderTitle(item.type, reason)
   return (
@@ -97,6 +101,7 @@ export function ProofCaption({
   prefix?: string
   lines?: number
 }): React.JSX.Element | null {
+  const styles = useThemedStyles(stylesSheet)
   const [expanded, setExpanded] = useState(false)
   const parts = [prefix, item.caption, item.where].filter(Boolean)
   if (parts.length === 0) {
@@ -138,6 +143,7 @@ export function ProofSkeleton({
   received?: number
   total?: number
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   const pulse = useRef(new Animated.Value(0.5)).current
   useEffect(() => {
     const loop = Animated.loop(
@@ -173,7 +179,7 @@ export function ProofSkeleton({
   )
 }
 
-export const proofStyles = StyleSheet.create({
+export const proofStylesSheet = themedStyleSheet((colors) => ({
   frame: {
     borderRadius: radii.surface,
     borderWidth: StyleSheet.hairlineWidth,
@@ -205,9 +211,9 @@ export const proofStyles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '500'
   }
-})
+}))
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   flex: { flex: 1, minWidth: 0 },
   placeholder: {
     flexDirection: 'row',
@@ -250,4 +256,4 @@ const styles = StyleSheet.create({
   },
   progressFill: { height: 3, backgroundColor: colors.textSecondary },
   progressText: { color: colors.textSecondary, fontSize: 11 }
-})
+}))

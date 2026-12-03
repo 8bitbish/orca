@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { radii, spacing, typography } from '../theme/mobile-theme'
+import { themedStyleSheet } from '../theme/themed-styles'
 import { TEXT_INPUT_FONT_SIZE } from '../platform/text-input/text-input-font-size'
 
 // 44pt is the platform minimum touch target; icons sit centred inside it.
 const TOUCH = 44
 
-export const queueStyles = StyleSheet.create({
+export const queueStylesSheet = themedStyleSheet((colors) => ({
   stack: {
     marginHorizontal: spacing.md,
     marginBottom: spacing.xs,
@@ -170,4 +171,4 @@ export const queueStyles = StyleSheet.create({
   buttonLabelPrimary: {
     color: colors.onAccent
   }
-})
+}))

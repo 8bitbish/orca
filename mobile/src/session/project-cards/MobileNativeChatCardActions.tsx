@@ -11,7 +11,9 @@ import {
   type NativeChatProjectCardChoice
 } from '../../../../src/shared/native-chat-project-card-choice'
 import { TEXT_INPUT_FONT_SIZE } from '../../platform/text-input/text-input-font-size'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { MobileNativeChatProjects } from './mobile-native-chat-project-context'
 import {
   readMobileNativeChatProjectCardReply,
@@ -41,6 +43,8 @@ export function MobileNativeChatCardActions({
   chat: MobileNativeChatCardChat
   press: NativeChatCardPress | null
 }): React.JSX.Element | null {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const [sent, setSent] = useState<NativeChatProjectCardChoice | null>(null)
   const [sending, setSending] = useState(false)
   const [typing, setTyping] = useState(false)
@@ -169,7 +173,7 @@ export function MobileNativeChatCardActions({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   meta: { fontSize: typography.metaSize },
   muted: { color: colors.textSecondary },
   prose: { color: colors.textPrimary, fontSize: typography.bodySize, lineHeight: 20 },
@@ -208,4 +212,4 @@ const styles = StyleSheet.create({
   },
   sendText: { color: colors.bgBase, fontSize: typography.metaSize, fontWeight: '600' },
   disabled: { opacity: 0.5 }
-})
+}))

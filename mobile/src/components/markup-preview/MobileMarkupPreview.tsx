@@ -7,7 +7,9 @@ import {
   NATIVE_CHAT_MARKUP_SIZE_MESSAGE,
   type NativeChatMarkupKind
 } from '../../../../src/shared/native-chat-markup-preview-policy'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
 import { MobileDiagramHeader } from '../MobileDiagramHeader'
 import { buildMobileMarkupPreviewDocument } from './mobile-markup-preview-document'
 import { mobileNativeChatHeightMemory } from '../../session/mobile-native-chat-size-memory'
@@ -42,13 +44,18 @@ export const MobileMarkupPreview = memo(function MobileMarkupPreview({
   source,
   kind
 }: MobileMarkupPreviewProps) {
+  const styles = useThemedStyles(stylesSheet)
+  const scheme = useMobileColorScheme()
   const memoryKey = `${kind}:${source}`
   // Starts at its last height, so a remount while scrolling doesn't resize the row.
   const [height, setHeight] = useState(
     () => mobileNativeChatHeightMemory.get(memoryKey) ?? INITIAL_HEIGHT_PX
   )
   const [showSource, setShowSource] = useState(false)
-  const html = useMemo(() => buildMobileMarkupPreviewDocument(source, kind), [source, kind])
+  const html = useMemo(
+    () => buildMobileMarkupPreviewDocument(source, kind, scheme),
+    [source, kind, scheme]
+  )
 
   return (
     <View style={styles.frame}>
@@ -100,7 +107,7 @@ export const MobileMarkupPreview = memo(function MobileMarkupPreview({
   )
 })
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   frame: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,
@@ -112,4 +119,4 @@ const styles = StyleSheet.create({
   source: { padding: spacing.sm, maxHeight: NATIVE_CHAT_MARKUP_MAX_HEIGHT_PX },
   sourceText: { color: colors.textPrimary, fontSize: 12, fontFamily: typography.monoFamily },
   webview: { backgroundColor: colors.bgRaised }
-})
+}))

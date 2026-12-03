@@ -4,7 +4,9 @@ import { ArrowUpRight } from 'lucide-react-native'
 import { parseNativeChatProjectCardPayload } from '../../../../src/shared/native-chat-project-card-payload'
 import { nativeChatProjectCardKey } from '../../../../src/shared/native-chat-project-card-choice'
 import { AgentStateDot } from '../../agents/presentation/AgentStateDot'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import {
   MOBILE_NATIVE_CHAT_PROJECT_STATUS_LABEL,
   type MobileNativeChatProjectStatus
@@ -19,6 +21,7 @@ import { MobileNativeChatProjectIcon } from './MobileNativeChatProjectIcon'
 import { nativeChatProjectCardPress } from '../../../../src/shared/native-chat-card-press'
 
 function StatusPill({ status }: { status: MobileNativeChatProjectStatus }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   return (
     <View
       style={[
@@ -53,6 +56,8 @@ export function MobileNativeChatProjectCard({
   source: string
   fallback: ReactNode
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const projects = useContext(MobileNativeChatProjectsContext)
   const messageId = useContext(MobileNativeChatMessageIdContext)
   const payload = useMemo(() => parseNativeChatProjectCardPayload(source), [source])
@@ -125,7 +130,7 @@ export function MobileNativeChatProjectCard({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   card: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,
@@ -196,4 +201,4 @@ const styles = StyleSheet.create({
   },
   openText: { color: colors.textPrimary, fontSize: typography.metaSize, fontWeight: '500' },
   pressed: { backgroundColor: colors.bgPanel }
-})
+}))

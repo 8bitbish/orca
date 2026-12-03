@@ -12,10 +12,10 @@ export function useMobileNativeChatOverlayRows(
   folded: NativeChatMessage[],
   streaming: string | null,
   images: MobileNativeChatImageAttachments
-): { folded: NativeChatMessage[]; queue: MobileNativeChatQueueSurface } {
+): { folded: NativeChatMessage[]; hostQueue: MobileNativeChatQueueSurface } {
   // Durations the host's journal did not stamp, read from the transcript (terminal chats).
   const timedFolded = useMobileNativeChatTimedThoughtRows(controller, folded, streaming)
   // The overlay owns the composer chips, so it puts a restored item's images back.
   const stack = useMobileNativeChatImageRestoringQueue(controller.nativeChatQueue, images)
-  return { folded: timedFolded, queue: { stack, willQueue: controller.nativeChatWillQueue } }
+  return { folded: timedFolded, hostQueue: { stack, willQueue: controller.nativeChatWillQueue } }
 }

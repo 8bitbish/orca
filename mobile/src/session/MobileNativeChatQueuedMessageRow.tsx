@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { useThemedStyles } from '../theme/themed-styles'
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native'
 import { Pencil, RotateCcw, X } from 'lucide-react-native'
-import { colors } from '../theme/mobile-theme'
-import { queueStyles as styles } from './mobile-native-chat-queue-styles'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
+import { queueStylesSheet as stylesSheet } from './mobile-native-chat-queue-styles'
 
 /** One row of the stack: a live queued item, or one the host can no longer send. */
 export type MobileQueuedRowItem = {
@@ -40,6 +41,7 @@ function IconAction(props: {
   disabled?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   return (
     <Pressable
       accessibilityRole="button"
@@ -63,6 +65,8 @@ function QueuedMessageEditor(props: {
   onCancel: () => void
   onSave: (text: string) => void
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const [text, setText] = useState(props.initialText)
   const empty = text.trim() === ''
   return (
@@ -113,6 +117,8 @@ export function MobileNativeChatQueuedMessageRow({
   onRemove,
   onRestore
 }: RowProps): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const imageCount = item.imagePaths?.length ?? 0
   const notSent = item.status === 'not-sent'
   if (editing) {

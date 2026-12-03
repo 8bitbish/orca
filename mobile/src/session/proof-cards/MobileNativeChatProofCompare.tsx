@@ -11,7 +11,9 @@ import {
 import { ChevronsLeftRight, Maximize2 } from 'lucide-react-native'
 import { imageThumbnailFrame, isTallImage } from '../../../../src/shared/image-thumbnail-frame'
 import type { NativeChatProofMedia } from '../../../../src/shared/native-chat-proof-card-payload'
-import { colors, spacing } from '../../theme/mobile-theme'
+import { spacing } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import {
   MOBILE_NATIVE_CHAT_PROOF_COMPARE_START,
   mobileNativeChatProofCompareBox,
@@ -24,7 +26,7 @@ import {
   ProofCaption,
   ProofSkeleton,
   proofItemLabel,
-  proofStyles
+  proofStylesSheet
 } from './MobileNativeChatProofParts'
 import { ProofFramedImage, ProofTallCue } from './MobileNativeChatProofThumbnail'
 import { useMobileNativeChatProofThumbnail } from './use-mobile-native-chat-proof-media'
@@ -46,6 +48,9 @@ export function ProofCompare({
   after: NativeChatProofMedia
   fallback: React.JSX.Element
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
+  const proofStyles = useThemedStyles(proofStylesSheet)
   const beforeImage = useMobileNativeChatProofThumbnail(before.path)
   const afterImage = useMobileNativeChatProofThumbnail(after.path)
   const [position, setPosition] = useState(MOBILE_NATIVE_CHAT_PROOF_COMPARE_START)
@@ -186,7 +191,7 @@ export function ProofCompare({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   beforeClip: { position: 'absolute', top: 0, bottom: 0, left: 0, overflow: 'hidden' },
   divider: {
     position: 'absolute',
@@ -211,4 +216,4 @@ const styles = StyleSheet.create({
   beforeLabel: { left: spacing.sm },
   afterLabel: { right: spacing.sm },
   expand: { right: spacing.sm, bottom: spacing.sm, width: 28, height: 28 }
-})
+}))

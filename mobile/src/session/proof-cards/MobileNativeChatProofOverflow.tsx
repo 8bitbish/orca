@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native'
+import { Text, type StyleProp, type TextStyle } from 'react-native'
 import type { NativeChatProofSection } from '../../../../src/shared/native-chat-proof-card-payload'
-import { colors } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 
 const SECTION_NOUNS: Record<NativeChatProofSection, string> = {
   media: 'media',
@@ -12,6 +12,7 @@ const SECTION_NOUNS: Record<NativeChatProofSection, string> = {
 
 /** The "Show more" / "Show less" tail of text the card cut to fit. */
 export function ProofToggleLabel({ expanded }: { expanded: boolean }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   return <Text style={styles.toggle}>{expanded ? ' Show less' : ' Show more'}</Text>
 }
 
@@ -55,6 +56,7 @@ export function ProofMoreNote({
   section: NativeChatProofSection
   count: number
 }): React.JSX.Element | null {
+  const styles = useThemedStyles(stylesSheet)
   if (count === 0) {
     return null
   }
@@ -68,7 +70,7 @@ export function ProofMoreNote({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   toggle: { color: colors.accentBlue, fontWeight: '500' },
   more: { color: colors.textSecondary, fontSize: 11, lineHeight: 16 }
-})
+}))

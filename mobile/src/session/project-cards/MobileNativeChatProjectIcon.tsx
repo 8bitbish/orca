@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { MobileRepoIcon } from '../../components/icons/MobileRepoIcon'
-import { colors } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { repoColor } from '../../tasks/repositories/mobile-tasks-repository-presentation'
 import type { MobileNativeChatProjectRepo } from './mobile-native-chat-project'
 
@@ -17,6 +18,8 @@ export function MobileNativeChatProjectIcon({
   /** A circle, for the rounded end of an inline pill. */
   round?: boolean
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const box = { width: size, height: size, borderRadius: round ? size / 2 : size / 4 }
   if (payloadIcon) {
     return (
@@ -42,8 +45,8 @@ export function MobileNativeChatProjectIcon({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   box: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   tile: { backgroundColor: colors.bgPanel },
   monogram: { color: colors.onAccent, fontWeight: '700' }
-})
+}))

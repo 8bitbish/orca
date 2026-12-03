@@ -1,6 +1,6 @@
 import { useContext, type ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { inlineViewBaselineShift, MarkdownProseSizeContext } from './markdown/mobile-markdown-text'
 
 function pillFontSize(proseSize: number): number {
@@ -42,6 +42,7 @@ export function MobileInlinePill({
   /** The surrounding text's size, where it is not chat prose (a card's meta line). */
   proseSize?: number
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   const contextSize = useContext(MarkdownProseSizeContext)
   const proseSize = textSize ?? contextSize
   const fontSize = pillFontSize(proseSize)
@@ -90,7 +91,7 @@ export function MobileInlinePill({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -109,4 +110,4 @@ const styles = StyleSheet.create({
   link: { color: colors.accentBlue, fontWeight: '500' },
   detail: { flexShrink: 1, color: colors.textSecondary },
   dot: { marginLeft: 1 }
-})
+}))

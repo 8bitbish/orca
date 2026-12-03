@@ -1,4 +1,5 @@
 import { useContext, useMemo, type ReactNode } from 'react'
+import { useThemedStyles } from '../../theme/themed-styles'
 import { Text, View } from 'react-native'
 import { nativeChatProjectCardKey } from '../../../../src/shared/native-chat-project-card-choice'
 import {
@@ -23,7 +24,7 @@ import {
   MobileNativeChatSlackOpenButton,
   MobileNativeChatSlackPersonName,
   MobileNativeChatSlackPill,
-  slackCardStyles as styles
+  slackCardStylesSheet as stylesSheet
 } from './MobileNativeChatSlackCardParts'
 import { MobileNativeChatSlackImages } from './MobileNativeChatSlackImages'
 import { MobileNativeChatSlackMrkdwn } from './MobileNativeChatSlackMrkdwn'
@@ -49,6 +50,7 @@ export function MobileNativeChatSlackMessageCard({
   source: string
   fallback: ReactNode
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   const chat = useContext(MobileNativeChatProjectsContext)
   const messageId = useContext(MobileNativeChatMessageIdContext)
   const card = useMemo(() => parseNativeChatSlackMessageCard(source), [source])

@@ -7,7 +7,9 @@ import {
   type NativeChatSlackPerson
 } from '../../../../src/shared/native-chat-slack-card-payload'
 import type { NativeChatSlackTarget } from '../../../../src/shared/native-chat-slack-href'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { MobileNativeChatSlackTargetChip } from './MobileNativeChatSlackChip'
 import { openMobileNativeChatSlackTarget } from './mobile-native-chat-slack-open'
 
@@ -26,6 +28,8 @@ export function MobileNativeChatSlackPill({
 }: {
   tone: MobileNativeChatSlackPillTone
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   return (
     <View
       style={[
@@ -62,6 +66,7 @@ export function MobileNativeChatSlackPersonName({
   card: CardWorkspace
   person: NativeChatSlackPerson
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
   const target = nativeChatSlackPersonTarget(card, person)
   return target ? (
     <MobileNativeChatSlackTargetChip
@@ -115,6 +120,8 @@ export function MobileNativeChatSlackOpenButton({
 }: {
   target: NativeChatSlackTarget
 }): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   return (
     <View style={styles.footer}>
       <Pressable
@@ -130,7 +137,7 @@ export function MobileNativeChatSlackOpenButton({
   )
 }
 
-export const slackCardStyles = StyleSheet.create({
+export const slackCardStylesSheet = themedStyleSheet((colors) => ({
   card: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,
@@ -150,9 +157,9 @@ export const slackCardStyles = StyleSheet.create({
     borderLeftColor: colors.borderSubtle,
     paddingLeft: 10
   }
-})
+}))
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   muted: { color: colors.textSecondary },
   bold: { fontWeight: '600' },
   pill: {
@@ -187,4 +194,4 @@ const styles = StyleSheet.create({
   },
   openText: { color: colors.textPrimary, fontSize: typography.metaSize, fontWeight: '500' },
   pressed: { backgroundColor: colors.bgPanel }
-})
+}))

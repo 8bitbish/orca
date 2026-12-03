@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useThemedStyles } from '../theme/themed-styles'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { ListOrdered } from 'lucide-react-native'
 import type {
   TerminalMessageQueueSnapshot,
   TerminalMessageQueueStopOutcome
 } from '../../../src/shared/terminal-message-queue-contract'
-import { colors } from '../theme/mobile-theme'
-import { queueStyles as styles } from './mobile-native-chat-queue-styles'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
+import { queueStylesSheet as stylesSheet } from './mobile-native-chat-queue-styles'
 import type { MobileQueuedMessageOrphan } from './mobile-terminal-message-queue-orphans'
 import {
   MobileNativeChatQueuedMessageRow,
@@ -35,7 +36,7 @@ export type MobileNativeChatQueueSurface = {
 }
 
 /** Prompts the host holds until the agent's turn ends, and whether a send now would join them. */
-export type MobileNativeChatQueueProps = { queue?: MobileNativeChatQueueSurface }
+export type MobileNativeChatQueueProps = { hostQueue?: MobileNativeChatQueueSurface }
 /** The chat view's props for the host queue. */
 export type Props = MobileNativeChatQueueProps
 
@@ -87,6 +88,8 @@ function statusLine(snapshot: TerminalMessageQueueSnapshot): string {
 export function MobileNativeChatTerminalQueuedMessages(
   props: MobileNativeChatQueueStackProps
 ): React.JSX.Element | null {
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const { snapshot, orphans, lastStop, onSetEditing } = props
   const [openEditorId, setOpenEditorId] = useState<string | null>(null)
   // Delivered or removed while open: the editor has nothing left to save into.

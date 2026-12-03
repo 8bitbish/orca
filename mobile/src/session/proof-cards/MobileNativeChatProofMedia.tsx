@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useThemedStyles } from '../../theme/themed-styles'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import {
   nativeChatProofComparePairs,
@@ -16,7 +17,7 @@ import {
   ProofSkeleton,
   proofItemLabel,
   proofKeyed,
-  proofStyles
+  proofStylesSheet
 } from './MobileNativeChatProofParts'
 import { PROOF_STRIP_BOX, ProofFramedImage, ProofTallCue } from './MobileNativeChatProofThumbnail'
 import { ProofVideo } from './MobileNativeChatProofVideo'
@@ -29,6 +30,7 @@ function rolePrefix(item: NativeChatProofMedia): string | undefined {
 /** One screenshot in the strip, in a fixed-size frame; a tap shows it full screen. The
  *  caption wraps to the image's width so tiles stay image-wide; the viewer has it all. */
 function ProofImage({ item }: { item: NativeChatProofMedia }): React.JSX.Element {
+  const proofStyles = useThemedStyles(proofStylesSheet)
   const [open, setOpen] = useState(false)
   const thumbnail = useMobileNativeChatProofThumbnail(item.path)
   const label = proofItemLabel(item)
