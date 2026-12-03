@@ -20,7 +20,7 @@ import { isKnownRasterImageMimeType } from '../../../shared/file-preview/raster-
 import { unwrapClaudePastedContentBlock } from '../../../shared/agent-hook-listener/providers/claude/transcripts/claude-pasted-content'
 import { unwrapClaudeBashInputBlock } from '../../../shared/agent-hook-listener/providers/claude/transcripts/claude-bash-input'
 import { claudeInterruptedMessageId } from './transcript-turn-markers'
-import { claudeAbsorbedPromptBlocks } from './transcript-claude-absorbed-prompt'
+import { claudeAbsorbedPromptMessage } from './transcript-claude-absorbed-prompt'
 import { claudeStopHookFeedbackRow } from '../../claude/structured/journal/claude-stop-hook-feedback'
 import { structuredAgentSessionStatusBlock } from '../../../shared/agent-session/view/structured-agent-session-status-block'
 import {
@@ -88,25 +88,23 @@ export function decodeClaudeTranscriptLine(
   if (!parsed) {
     return null
   }
+  return decodeClaudeTranscriptRecord(parsed, fallbackId)
+}
+
+function decodeClaudeTranscriptRecord(
+  parsed: Record<string, unknown>,
+  fallbackId: string
+): NativeChatMessage | null {
   const record = claudeMessageWithoutSyntheticText(claudeQueuedPromptAsUserRecord(parsed) ?? parsed)
   if (!record) {
     return null
   }
   const role = record.type
-  if (role === 'attachment') {
-    const absorbed = claudeAbsorbedPromptBlocks(record)
-    return absorbed
-      ? {
-          id: extractString(record.uuid) ?? fallbackId,
-          role: 'user',
-          blocks: absorbed.map(unwrapClaudePastedContentBlock),
-          timestamp: parseTimestamp(record.timestamp),
-          source: 'transcript'
-        }
-      : null
-  }
   const timestamp = parseTimestamp(record.timestamp)
   const recordMessageId = extractString(record.uuid) ?? fallbackId
+  if (role === 'attachment') {
+    return claudeAbsorbedPromptMessage(record, recordMessageId, timestamp)
+  }
   // parentUuid pairs local command output with its command row.
   const parentUuid = extractString(record.parentUuid)
   const parent = parentUuid ? { parentId: parentUuid } : {}
@@ -317,6 +315,10 @@ export function mayBeClaudeConversationRecord(line: string): boolean {
   } catch {
     return true
   }
+  return mayBeClaudeConversationEntry(record)
+}
+
+function mayBeClaudeConversationEntry(record: unknown): boolean {
   if (!record || typeof record !== 'object' || Array.isArray(record)) {
     return true
   }

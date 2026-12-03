@@ -9,9 +9,9 @@ import {
   type ReactNode
 } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View, type HostInstance } from 'react-native'
-import { colors, radii, spacing, typography, pressedStyle } from '../../theme/mobile-theme'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
-import { themedStyleSheet } from '../../theme/themed-styles'
+import { radii, spacing, typography, pressedStyle } from '../../theme/mobile-theme'
+import { useMobileColorScheme, useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { readableMermaidFlowchartSvg } from '../../../../src/shared/document-preview/mermaid-flowchart-contrast'
 import {
   readSvgIntrinsicSize,
@@ -53,6 +53,8 @@ export type MermaidDiagramProps = {
 // No separate sandbox process: mermaid strict mode sanitizes serialized SVG via DOMPurify before insertion; hostile fixtures run on both engines in mobile-web-app-mermaid-render.test.mjs.
 // Source is a JS string argument, never inline-script interpolation.
 export const MermaidDiagram = memo(function MermaidDiagram({ source, base }: MermaidDiagramProps) {
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const colorScheme = useMobileColorScheme()
   const t = useMobileTranslation()
   const renderKey = `${colorScheme}\n${source}`
@@ -91,7 +93,14 @@ export const MermaidDiagram = memo(function MermaidDiagram({ source, base }: Mer
     void (async () => {
       try {
         const mermaid = await loadPageMermaid()
-        mermaid.initialize(mermaidDiagramConfig(colorScheme))
+        if (disposed) {
+          return
+        }
+        if (!mermaid) {
+          setFailedSource(source)
+          return
+        }
+        mermaid.initialize(mermaidDiagramConfig(colorScheme, colors))
         const { svg } = await mermaid.render(id, source)
         if (disposed) {
           return
@@ -112,7 +121,7 @@ export const MermaidDiagram = memo(function MermaidDiagram({ source, base }: Mer
       // React owns container, not mermaid contents; clear prior diagram on source change.
       host.replaceChildren()
     }
-  }, [colorScheme, id, renderKey, source])
+  }, [colorScheme, id, renderKey, source, colors])
 
   if (failed) {
     return (
@@ -181,7 +190,7 @@ function ExpandedDiagram({ svg, onClose }: { svg: string; onClose: () => void })
 
 /** The frame and label, so a diagram and its fallback sit in the same box. */
 function MermaidFrame({ children }: { children: ReactNode }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(stylesSheet)
   return (
     <View style={styles.frame} testID="mermaid-diagram">
       <View style={styles.label}>
@@ -193,7 +202,7 @@ function MermaidFrame({ children }: { children: ReactNode }) {
 }
 
 // No rule reaches the SVG: mermaid emits it with `width="100%"` and its own natural `max-width`.
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   frame: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,

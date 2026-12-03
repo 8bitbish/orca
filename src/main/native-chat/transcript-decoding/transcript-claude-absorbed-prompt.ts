@@ -2,7 +2,11 @@
 // only a `queued_command` attachment for it, never a `type: "user"` record, so
 // without this the prompt has no row and its optimistic echo never reconciles.
 
-import type { NativeChatBlock } from '../../../shared/native-chat/native-chat-types'
+import type {
+  NativeChatBlock,
+  NativeChatMessage
+} from '../../../shared/native-chat/native-chat-types'
+import { unwrapClaudePastedContentBlock } from '../../../shared/agent-hook-listener/providers/claude/transcripts/claude-pasted-content'
 import { isKnownHarnessInjectedUserTurnText } from '../../../shared/agent-session/journal/harness-injected-user-turns'
 import { asRecord } from '../../ai-vault/parsing/session-record-fields'
 import { claudeContentBlocks } from './transcript-record-blocks'
@@ -36,4 +40,22 @@ export function claudeAbsorbedPromptBlocks(
     return null
   }
   return blocks
+}
+
+/** The user row for a prompt Claude absorbed mid-turn, or null for any other attachment. */
+export function claudeAbsorbedPromptMessage(
+  record: Record<string, unknown>,
+  id: string,
+  timestamp: NativeChatMessage['timestamp']
+): NativeChatMessage | null {
+  const absorbed = claudeAbsorbedPromptBlocks(record)
+  return absorbed
+    ? {
+        id,
+        role: 'user',
+        blocks: absorbed.map(unwrapClaudePastedContentBlock),
+        timestamp,
+        source: 'transcript'
+      }
+    : null
 }

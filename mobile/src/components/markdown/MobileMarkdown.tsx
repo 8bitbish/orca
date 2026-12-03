@@ -1,7 +1,12 @@
 import { memo, useContext, type ReactNode } from 'react'
 import { View } from 'react-native'
-import { MARKDOWN_TONES, scaledMarkdownText, styles } from './mobile-markdown-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import {
+  markdownTonesSheet,
+  scaledMarkdownText,
+  stylesSheet,
+  type MarkdownToneName
+} from './mobile-markdown-styles'
+import { chatStylesSheet, type MarkdownRamp } from './mobile-markdown-chat-ramp'
 import { renderBlocks, type MarkdownBlockContext } from './blocks/mobile-markdown-blocks'
 import {
   MarkdownProseSizeContext,
@@ -20,16 +25,21 @@ import {
   useNativeChatFileLinkExistsFrom
 } from './links/mobile-markdown-links-context'
 import type { NativeChatVisualDirective } from '../../../../src/shared/native-chat/visuals/native-chat-visual-directive'
+import { type } from '../../theme/mobile-theme'
+import { useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 
 type Props = {
   content?: string
   fallback?: string
-  /** Enables iOS range selection for native-chat transcript prose. */
+  /** Makes paragraphs selectable; on native Android it instead turns block selection off. */
   rangeSelectable?: boolean
   /** Forward long presses from interactive Android transcript spans to the message. */
   onLongPress?: () => void
-  /** Multiplier for every text size. Defaults to 1; the chat view passes >1 so its prose reads
-   *  larger than the compact base. */
+  /** Which sizes the text starts from: the compact base, or the chat's type roles. */
+  ramp?: MarkdownRamp
+  /** Multiplier for every text size (the reader's text size and pinch); defaults to 1. */
   textScale?: number
   /** Multiplies the prose's line heights; code keeps its own. */
   lineSpacing?: number
@@ -52,7 +62,7 @@ type Props = {
    *  GitHub text (PRs, Tasks, files) leaves them off, so `\[Bug\]` stays a bracket. */
   chatMath?: boolean
   /** The surface under the text: `userMessage` inside your own message's bubble. */
-  tone?: keyof typeof MARKDOWN_TONES
+  tone?: MarkdownToneName
   /** The content is a Slack message's drawn form: its mention links draw as mentions. */
   slackMentions?: boolean
 }
@@ -68,6 +78,7 @@ function MobileMarkdownContent({
   content,
   fallback = '',
   rangeSelectable = false,
+  ramp = 'compact',
   textScale = 1,
   lineSpacing = 1,
   fontFamily,
@@ -82,7 +93,10 @@ function MobileMarkdownContent({
   slackMentions = false
 }: Props) {
   const renderers = useContext(MobileMarkdownRenderersContext)
-  useMobileColorScheme()
+  const styles = useThemedStyles(ramp === 'chat' ? chatStylesSheet : stylesSheet)
+  const tones = useThemedStyles(markdownTonesSheet)
+  const colors = useMobileColors()
+  const t = useMobileTranslation()
   // Interactive children own their touches and must forward the row action.
   const setup = useContext(MarkdownTextContext)
   const onOpenLink = useContext(MarkdownLinkHandlerContext)
@@ -113,7 +127,7 @@ function MobileMarkdownContent({
       </MarkdownText>
     ) : null
   }
-  const tone = MARKDOWN_TONES[toneName]
+  const tone = tones[toneName]
   const face = fontFamily ? { fontFamily } : null
   const ctx: MarkdownBlockContext = {
     growing,
@@ -122,6 +136,9 @@ function MobileMarkdownContent({
     onOpenLink,
     filePathsLinkedInTree: fileLinkExists !== undefined,
     tone,
+    styles,
+    colors,
+    t,
     textScale,
     lineSpacing,
     fontFamily,
@@ -165,10 +182,11 @@ function MobileMarkdownContent({
 
 function MobileMarkdownInner(props: Props): React.JSX.Element | null {
   const setup = useMarkdownTextSetup(props.rangeSelectable ?? false, props.onLongPress)
+  const proseSize = props.ramp === 'chat' ? type.chatBody.fontSize : 13
   return (
     <MarkdownTextContext.Provider value={setup}>
       <MarkdownSelectableContext.Provider value={props.selectable !== false}>
-        <MarkdownProseSizeContext.Provider value={13 * (props.textScale ?? 1)}>
+        <MarkdownProseSizeContext.Provider value={proseSize * (props.textScale ?? 1)}>
           <MobileMarkdownContent {...props} />
         </MarkdownProseSizeContext.Provider>
       </MarkdownSelectableContext.Provider>

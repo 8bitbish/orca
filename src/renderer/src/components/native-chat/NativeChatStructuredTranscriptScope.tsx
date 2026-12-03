@@ -5,49 +5,45 @@ import { useNativeChatProjectReplyChannel } from './native-chat-project-reply-co
 import { NativeChatReplyScope } from './NativeChatReplyScope'
 import { NativeChatRowActionsProvider } from './messages/actions/NativeChatRowActionsProvider'
 import { NativeChatHostSetupContext } from './host-access/native-chat-host-setup'
-import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
+import {
+  NativeChatOrcaStopContext,
+  type NativeChatOrcaStopView
+} from './messages/notices/native-chat-orca-stop-context'
 
 type RowActions = ComponentProps<typeof NativeChatRowActionsProvider>
-type UsageLimit = ComponentProps<typeof NativeChatUsageLimitActionsProvider>
 
-/** A structured chat transcript's contexts: row actions, usage-limit actions, host setup, and
- *  replies that act through the composer (which a pending prompt card replaces) or run in the
+/** A structured chat transcript's contexts: row actions, Orca stop, host setup, and replies
+ *  that act through the composer (which a pending prompt card replaces) or run in the
  *  workspace. */
 export function NativeChatStructuredTranscriptScope(props: {
   composerRef: RefObject<NativeChatComposerHandle | null>
   canSend: boolean
-  pane: RowActions['pane'] & UsageLimit['pane']
-  chat: RowActions['chat'] & UsageLimit['recovery'] & { messages: readonly NativeChatMessage[] }
+  messages: readonly NativeChatMessage[]
+  pane: RowActions['pane'] & { sessionId: string }
+  chat: RowActions['chat']
   forks: RowActions['forks']
-  directory: UsageLimit['directory']
-  view: UsageLimit['view']
+  worktreeId: string | null | undefined
+  view: NativeChatOrcaStopView
   setup: React.ContextType<typeof NativeChatHostSetupContext>
   children: React.ReactNode
 }): React.JSX.Element {
-  const { pane, chat } = props
   const projectReplies = useNativeChatProjectReplyChannel(
     props.composerRef,
     props.canSend,
-    chat.messages
+    props.messages
   )
   return (
     <NativeChatReplyScope
       projectReplies={projectReplies}
-      worktreeId={props.directory?.worktreeId}
-      sessionId={pane.sessionId}
+      worktreeId={props.worktreeId}
+      sessionId={props.pane.sessionId}
     >
-      <NativeChatRowActionsProvider pane={pane} chat={chat} forks={props.forks}>
-        <NativeChatUsageLimitActionsProvider
-          recovery={chat}
-          pane={pane}
-          directory={props.directory}
-          messages={chat.messages}
-          view={props.view}
-        >
+      <NativeChatRowActionsProvider pane={props.pane} chat={props.chat} forks={props.forks}>
+        <NativeChatOrcaStopContext.Provider value={props.view}>
           <NativeChatHostSetupContext.Provider value={props.setup}>
             {props.children}
           </NativeChatHostSetupContext.Provider>
-        </NativeChatUsageLimitActionsProvider>
+        </NativeChatOrcaStopContext.Provider>
       </NativeChatRowActionsProvider>
     </NativeChatReplyScope>
   )

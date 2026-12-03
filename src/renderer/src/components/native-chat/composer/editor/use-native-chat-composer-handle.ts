@@ -27,6 +27,8 @@ type UseNativeChatComposerHandleArgs = Parameters<typeof useNativeChatTypedInser
       /** A card's reply goes straight out and leaves the draft. */
       sendStructured: NativeChatStructuredComposerSend
       structuredTransport: NativeChatStructuredComposerTransport | undefined
+      /** Re-attaches a restored queued message's images. */
+      attachResolvedPaths: (paths: string[], connectionId?: string | null) => void
     }
     /** Text this long pastes as a "Pasted text" file; defaults to chat's. */
     longPasteThreshold?: number
@@ -48,7 +50,7 @@ export function useNativeChatComposerHandle(
     resend,
     ...pasteArgs
   } = args
-  const { disabled, attachResolvedPaths, setCaret } = pasteArgs
+  const { disabled, setCaret } = pasteArgs
   const {
     insertTypedText,
     appendText: appendPlainText,
@@ -125,11 +127,11 @@ export function useNativeChatComposerHandle(
       }
       setCaret(next.length)
       if (imagePaths.length > 0) {
-        attachResolvedPaths([...imagePaths])
+        reply?.attachResolvedPaths([...imagePaths])
       }
       focus()
     },
-    [attachResolvedPaths, reply?.draft, focus, isComposing, setCaret, setDraft, textareaRef]
+    [reply, focus, isComposing, setCaret, setDraft, textareaRef]
   )
 
   useImperativeHandle(

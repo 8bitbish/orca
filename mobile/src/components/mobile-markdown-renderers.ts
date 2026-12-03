@@ -14,6 +14,14 @@ export type MobileMarkdownLinkRenderer = (
   key: string
 ) => ReactNode | null
 
+/** Markdown block fields for agent fences: closed html / svg / widget fences draw live, and fences
+ *  go to `renderFence`. */
+export type MobileMarkdownFenceContext = {
+  markupPreviews: boolean
+  markupOccurrences: Map<string, number>
+  renderFence?: MobileMarkdownFenceRenderer
+}
+
 export type MobileMarkdownRenderers = {
   renderFence?: MobileMarkdownFenceRenderer
   renderLink?: MobileMarkdownLinkRenderer

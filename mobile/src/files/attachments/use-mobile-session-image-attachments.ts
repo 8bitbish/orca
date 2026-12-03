@@ -1,6 +1,5 @@
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { ConnectionState } from '../../transport/connection/connection-state'
-import type { MobileImageSource } from '../../platform/media-picking/media-picker-contract'
 import type {
   MobileNativeChatSendIntent,
   MobileNativeChatSendOutcome
@@ -24,6 +23,8 @@ type Args = {
   readonly client: RpcClient | null
   readonly activeHandle: string | null
   readonly activeHandleRef: CurrentRef<string | null>
+  readonly activeTabId: string | null
+  readonly activeTabIdRef: CurrentRef<string | null>
   readonly canSend: boolean
   readonly connState: ConnectionState
   readonly deviceTokenRef: CurrentRef<string | null>
@@ -48,7 +49,7 @@ type Args = {
   readonly readSeededLaunchDraft: () => string | null
   readonly showToast: (message: string, durationMs?: number) => void
   readonly onNativeChatSendError: (message: string) => void
-  readonly onSuccess: () => void
+  readonly onUploadStart: () => void
   readonly onError: () => void
   /** Offers a native-chat image send to the host's message queue before the paste. */
   readonly nativeChatQueueSend?: (
@@ -63,6 +64,8 @@ export function useMobileSessionImageAttachments({
   agent,
   activeHandle,
   activeHandleRef,
+  activeTabId,
+  activeTabIdRef,
   canSend,
   connState,
   deviceTokenRef,
@@ -77,26 +80,27 @@ export function useMobileSessionImageAttachments({
   readSeededLaunchDraft,
   showToast,
   onNativeChatSendError,
-  onSuccess,
+  onUploadStart,
   onError,
   nativeChatQueueSend
-}: Args): {
-  attachImage: (source: MobileImageSource) => Promise<void>
-  isAttaching: boolean
+}: Args): ReturnType<typeof useMobileImageAttachment> & {
   nativeChatImages: MobileNativeChatImageAttachments
   nativeChatFiles: MobileNativeChatFileAttachments
 } {
-  const { attachImage, isAttaching } = useMobileImageAttachment({
+  const terminalAttachments = useMobileImageAttachment({
     client,
     agent,
     activeHandle,
+    activeHandleRef,
+    activeTabId,
+    activeTabIdRef,
     canSend,
     connState,
     deviceTokenRef,
     beforeTerminalSend,
     getActiveWorktreeConnectionId,
     showToast,
-    onSuccess,
+    onUploadStart,
     onError
   })
   const nativeChatFiles = useMobileNativeChatFileAttachments({
@@ -124,18 +128,14 @@ export function useMobileSessionImageAttachments({
     onSendError: onNativeChatSendError,
     baseSend: nativeChatBaseSend,
     readSeededLaunchDraft,
-    onAttachSuccess: onSuccess,
+    onUploadStart,
     onError
   })
-  return {
-    attachImage,
-    isAttaching,
-    nativeChatImages: useMobileNativeChatQueuedImageSend(nativeChatImages, {
-      scopeKey: nativeChatScopeKey,
-      structuredNativeChat,
-      queueSend: nativeChatQueueSend,
-      onError
-    }),
-    nativeChatFiles
-  }
+  const queuedNativeChatImages = useMobileNativeChatQueuedImageSend(nativeChatImages, {
+    scopeKey: nativeChatScopeKey,
+    structuredNativeChat,
+    queueSend: nativeChatQueueSend,
+    onError
+  })
+  return { ...terminalAttachments, nativeChatImages: queuedNativeChatImages, nativeChatFiles }
 }
