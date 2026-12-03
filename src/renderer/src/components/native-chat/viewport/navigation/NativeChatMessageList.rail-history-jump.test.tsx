@@ -259,7 +259,7 @@ describe('jumping from the rail while following the end', () => {
   }
 
   async function pickUnloadedWhilePaging(prompt: string): Promise<void> {
-    fireEvent.click(screen.getByRole('button', { name: prompt }))
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`: ${prompt}$`) }))
     await frame()
   }
 
