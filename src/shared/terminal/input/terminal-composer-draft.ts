@@ -1,3 +1,4 @@
+import { detectDshComposerDraft } from './dsh-composer-draft'
 import { isStockPlaceholder } from './terminal-composer-stock-placeholder'
 import { joinComposerLines } from './terminal-composer-lines'
 
@@ -276,37 +277,12 @@ export function detectTerminalComposerPrompt(
   return null
 }
 
-// Why: dsh-tui 0.17 boxes its single-line launchpad composer (`│ ❯ draft │`) under a `╭─╮` top.
-// Why String.raw: the orcad bundle must stay ASCII, and the formatter unescapes regex literals.
-const BOXED_COMPOSER_TOP = new RegExp(String.raw`^\s*\u256D\u2500{8,}\u256E\s*$`)
-const BOXED_COMPOSER_ROW = new RegExp(String.raw`^\s*\u2502 \u276F `)
-const BOXED_COMPOSER_RIGHT_EDGE = new RegExp(String.raw`\u2502\s*$`)
-
-function detectBoxedComposerDraft(context: TerminalCursorContext): TerminalComposerDraft | null {
-  const cursorIndex = context.rows.length - 1
-  if (
-    context.cursorHidden ||
-    !BOXED_COMPOSER_ROW.test(context.rows[cursorIndex] ?? '') ||
-    !BOXED_COMPOSER_TOP.test(context.rows[cursorIndex - 1] ?? '')
-  ) {
-    return null
-  }
-  // Why left of the cursor: the empty launchpad paints its placeholder, undimmed, right of it.
-  const typed = context.beforeCursor.replace(BOXED_COMPOSER_ROW, '')
-  if (!typed.trim()) {
-    return null
-  }
-  const text = `${typed}${context.afterCursor.replace(BOXED_COMPOSER_RIGHT_EDGE, '')}`.trim()
-  const row = context.cursorViewportRow
-  return { text, promptRow: row, cursorRow: row, endRow: row, promptGlyph: '❯' }
-}
-
 export function detectTerminalComposerDraft(
   context: TerminalCursorContext | null | undefined
 ): TerminalComposerDraft | null {
-  const boxed = context ? detectBoxedComposerDraft(context) : null
-  if (boxed) {
-    return boxed
+  const dsh = detectDshComposerDraft(context)
+  if (dsh) {
+    return dsh
   }
   const match = detectTerminalComposerPrompt(context)
   if (!match || match.placeholder) {
@@ -325,8 +301,11 @@ export function detectTerminalComposerDraft(
 export function readTerminalComposerTypedText(
   context: TerminalCursorContext | null | undefined
 ): string | null {
-  const boxed = context ? detectBoxedComposerDraft(context) : null
-  return boxed ? boxed.text : (detectTerminalComposerPrompt(context, true)?.text ?? null)
+  return (
+    detectDshComposerDraft(context)?.text ??
+    detectTerminalComposerPrompt(context, true)?.text ??
+    null
+  )
 }
 
 /** True when a verified composer paints only a placeholder, suggestion or dim hint right of its cursor. */

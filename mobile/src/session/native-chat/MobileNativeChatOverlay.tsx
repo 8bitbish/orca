@@ -2,7 +2,7 @@ import type { ChatAccountSignIn } from '../../accounts/sign-in/use-chat-account-
 import { slackPeopleOf } from '../../../../src/shared/connectors/slack-mention-tokens'
 import { MobileQueuedMessageComposerContext } from './input/queued-messages/mobile-queued-message-composer-context'
 import { MobileMarkdownSlackPeopleContext } from '../../components/markdown/parsing/mobile-markdown-mentions'
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useCallback, useContext, useLayoutEffect, useMemo, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { MobileNativeChatView, type MobileNativeChatInputLockReason } from './MobileNativeChatView'
 import { useMobileNativeChatProjection } from './transcript/projection/use-mobile-native-chat-projection'
@@ -14,6 +14,7 @@ import type { MobileNativeChatStructuredComposer } from './composer/commands/mob
 import { useMobileNativeChatOverlayRows } from '../use-mobile-native-chat-overlay-rows'
 import { withMobileNativeChatProjects } from '../project-cards/MobileNativeChatOverlayProjects'
 import { useMobileNativeChatComposerTray } from './composer/menus/use-mobile-native-chat-composer-tray'
+import { MobileAgentMessageContext } from './transcript/agent-messages/mobile-agent-message-context'
 import { useMobileNativeChatVisualRenderer } from './visual/MobileNativeChatVisual'
 import { MobileNativeChatVisualContext } from './visual/mobile-native-chat-visual-context'
 import { MobileNativeChatRootItemSourceContext } from './transcript/projection/mobile-native-chat-item-read'
@@ -140,11 +141,16 @@ function MobileNativeChatOverlayBody({
   const streaming = controller.nativeChatStreamingText ?? null
   // Thought timing and the host queue (`folded`, `queue`).
   const overlayRows = useMobileNativeChatOverlayRows(controller, folded, streaming, images)
+  const senderSource = useContext(MobileAgentMessageContext)
+  const dockWorkers = controller.nativeChatWorkerDock
+  useLayoutEffect(() => senderSource?.updateDock(dockWorkers), [senderSource, dockWorkers])
+  useLayoutEffect(() => () => senderSource?.updateDock(), [senderSource])
   const queued = controller.nativeChatQueued
   const composerTray = useMobileNativeChatComposerTray({
     queued: {
       cards: queued.cards,
       onSend: queued.send,
+      sendAll: queued.sendAll,
       onDelete: queued.delete,
       onClearAll: queued.clear,
       clearIds: queued.clearIds,
@@ -156,7 +162,8 @@ function MobileNativeChatOverlayBody({
       sessionKey: queued.sessionKey,
       // Hold steering while Stop ends the turn; use the session’s single display-status decision.
       steerHeld: controller.nativeChatTurnIndicator?.stopping === true,
-      agentWorking: controller.nativeChatTurnActive
+      agentWorking: controller.nativeChatTurnActive,
+      steerInterrupts: controller.nativeChatSteerInterrupts
     },
     taskList,
     backgroundTasks: controller.nativeChatBackgroundTasks,

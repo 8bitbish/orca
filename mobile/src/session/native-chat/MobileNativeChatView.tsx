@@ -32,6 +32,7 @@ import { useNativeChatTextSettings } from './preferences/native-chat-text-settin
 import { useMobileNativeChatTailFollow } from './transcript/viewport/use-mobile-native-chat-tail-follow'
 import { useMobileNativeChatTurnDisclosure } from './transcript/turn-state/use-mobile-native-chat-turn-disclosure'
 import { MobileNativeChatLiveLine } from './transcript/messages/MobileNativeChatLiveLine'
+import { tuiAgentDisplayName } from '../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
 import { MobileNativeChatAwaitingInputRow } from './transcript/messages/MobileNativeChatAwaitingInputRow'
 import { MobileNativeChatFloatingControls } from './lower-region/MobileNativeChatFloatingControls'
 import { MobileNativeChatDraftComposer } from './composer/MobileNativeChatDraftComposer'
@@ -292,6 +293,7 @@ export function MobileNativeChatView({
     ) : turns.liveLine ? (
       <MobileNativeChatLiveLine
         line={turns.liveLine}
+        waitingOn={agent ? (tuiAgentDisplayName(agent) ?? agent) : null}
         onToggleReasoning={turns.onToggleReasoning}
         fontScale={fontScale}
       />

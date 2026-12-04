@@ -109,6 +109,7 @@ export function NativeChatAssistantMessageRow({
         <NativeChatFencePreviewContext.Provider value={fenceScope}>
           <NativeChatPacedMarkdown
             rowKey={message.id}
+            data-native-chat-find-entry={isSystem ? undefined : message.id}
             savedRevision={message.journalRevision}
             content={shownWords}
             variant="document"
