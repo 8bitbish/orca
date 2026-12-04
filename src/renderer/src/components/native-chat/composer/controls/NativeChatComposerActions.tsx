@@ -2,15 +2,7 @@ import { NativeChatComposerDraftNotSavedIcon } from '../../drafts/NativeChatComp
 import { NativeChatRoomContext } from '../../native-chat-room-context'
 import { memo, useContext } from 'react'
 import { NativeChatComposerHostQueueContext } from '../../native-chat-composer-host-queue-context'
-import {
-  ArrowUp,
-  CircleStop,
-  CornerDownRight,
-  ListEnd,
-  ListPlus,
-  Save,
-  Square
-} from 'lucide-react'
+import { ArrowUp, CircleStop, CornerDownRight, ListEnd, ListPlus, Save, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
