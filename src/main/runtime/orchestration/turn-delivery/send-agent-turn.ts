@@ -62,10 +62,15 @@ export type StructuredSessionTurnSend = {
 }
 
 /**
- * Only Dispatch preambles lead with coordinator task text; external messages use the user-input
- * route. A queued message is held by the terminal message queue until the agent's turn ends.
+ * Only Dispatch preambles lead with coordinator task text; brief pointers and external messages
+ * carry no lead line. A queued message is held by the terminal message queue until the agent's
+ * turn ends.
  */
-export type TerminalTurnPurpose = 'dispatch-preamble' | 'external-message' | 'queued-message'
+export type TerminalTurnPurpose =
+  | 'dispatch-preamble'
+  | 'dispatch-brief-pointer'
+  | 'external-message'
+  | 'queued-message'
 
 /** A terminal has one write: whether a mid-turn prompt waits is the agent TUI's own behaviour. */
 export type TerminalTurn = {
@@ -134,6 +139,7 @@ function terminalTurnOptions(turn: TerminalTurn): DispatchPreambleSendOptions {
   switch (turn.purpose) {
     case 'dispatch-preamble':
       return dispatchPreambleSendOptions(turn.operationId)
+    case 'dispatch-brief-pointer':
     case 'external-message':
       // The writer returning is the whole receipt; the turn is read from hooks, not awaited here.
       return {
