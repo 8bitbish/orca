@@ -25,6 +25,7 @@ export const NATIVE_CHAT_SLACK_METHODS = [
   defineMethod({
     name: 'nativeChat.slackImage',
     permission: 'workspace',
+    share: 'not-shared',
     params: NativeChatSlackImage,
     // Null for any refusal: an old host answers method_not_found, and clients show no image either way.
     handler: async (params, { requestId }) => {
@@ -39,6 +40,7 @@ export const NATIVE_CHAT_SLACK_METHODS = [
   defineMethod({
     name: 'nativeChat.slackNames',
     permission: 'workspace',
+    share: 'not-shared',
     params: NativeChatSlackNames,
     // An old host answers method_not_found; clients then show mentions by id.
     handler: async (params) => readSlackCacheNames(params)

@@ -6,6 +6,7 @@ export const NATIVE_CHAT_LINK_PREVIEW_METHODS = [
   defineMethod({
     name: 'nativeChat.linkPreview',
     permission: 'workspace',
+    share: 'not-shared',
     params: NativeChatLinkPreview,
     // An old host answers method_not_found; clients then draw the card from its own fields.
     handler: async (params) => fetchNativeChatLinkPreview(params)
