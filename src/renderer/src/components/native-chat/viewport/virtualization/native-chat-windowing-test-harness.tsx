@@ -7,7 +7,7 @@ import { NativeChatMessageList } from '../../NativeChatMessageList'
 import { transcriptRowOffset, transcriptWindowHeight } from './native-chat-window-test-layout'
 import {
   estimateNativeChatRowHeight,
-  nativeChatRowHeightWithControlsInFlow,
+  nativeChatRowHeightWithControls,
   NATIVE_CHAT_ROW_GAP_PX,
   nativeChatRowContentMetrics
 } from './native-chat-row-height-estimate'
@@ -47,7 +47,7 @@ export function marker(index: number): NativeChatMessage {
 
 // Another agent row follows every marker but the last, so its response controls keep their own
 // height; rows measure at this height wherever they sit.
-export const ROW_PX = nativeChatRowHeightWithControlsInFlow(
+export const ROW_PX = nativeChatRowHeightWithControls(
   estimateNativeChatRowHeight(nativeChatRowContentMetrics(marker(0)), {
     hasReceipt: false,
     hasStatus: false,
