@@ -4,6 +4,7 @@ import {
   nativeChatVisualMarkdownImageSources
 } from '../../markdown/native-chat-markdown-image-sources'
 import { useContext, useDeferredValue, useMemo, useState } from 'react'
+import type { AgentSessionTurnRetryActivity } from '../../../../../../shared/agent-session/agent-session-wire'
 import {
   nativeChatLiveLine,
   type NativeChatLiveLine
@@ -53,6 +54,7 @@ export function useNativeChatTranscriptSlots({
     thinking: boolean
     stopping?: boolean
     activityText?: string | null
+    retry?: AgentSessionTurnRetryActivity | null
     waitingFor?: string | null
   }
 }): {
@@ -158,7 +160,7 @@ export function useNativeChatTranscriptSlots({
     forkOffer,
     timedRows
   } = input
-  const { tailRow, thinking, stopping = false, activityText, waitingFor } = line
+  const { tailRow, thinking, stopping = false, activityText, retry = null, waitingFor } = line
   const draws = tailRow === 'activity'
   const working = isWorking || lifecycleWorking
   // Which rows are in the live turn is structure: found once per save, not per streamed frame.
@@ -183,6 +185,7 @@ export function useNativeChatTranscriptSlots({
         thinking,
         stopping,
         activityText,
+        retry,
         waitingFor,
         messages: liveTurnHasRows ? messages : NO_ROWS,
         inLiveWorkingTurn: (index) =>
@@ -195,6 +198,7 @@ export function useNativeChatTranscriptSlots({
       }),
     [
       activityText,
+      retry,
       waitingFor,
       draws,
       liveTurnHasRows,
@@ -235,6 +239,7 @@ export function useNativeChatTranscriptSlots({
       botChat,
       usageLimitNoticeDraws,
       unfoldBotUpdates: unfoldedForFind,
+      inSubagentSheet,
       foldedRequestMail,
       timedRows: botChat ? timedRows : undefined
     }),
@@ -242,6 +247,7 @@ export function useNativeChatTranscriptSlots({
       botAnswers,
       botChat,
       unfoldedForFind,
+      inSubagentSheet,
       foldedRequestMail,
       timedRows,
       leavingTurnKeys,

@@ -7,6 +7,7 @@ import type {
   TerminalMessageQueueStopOutcome
 } from '../../../src/shared/terminal-message-queue-contract'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
+import type { MobileNativeChatViewProps } from './native-chat/mobile-native-chat-view-props'
 import { queueStylesSheet as stylesSheet } from './mobile-native-chat-queue-styles'
 import type { MobileQueuedMessageOrphan } from './mobile-terminal-message-queue-orphans'
 import {
@@ -39,6 +40,9 @@ export type MobileNativeChatQueueSurface = {
 export type MobileNativeChatQueueProps = { hostQueue?: MobileNativeChatQueueSurface }
 /** The chat view's props for the host queue. */
 export type Props = MobileNativeChatQueueProps
+/** The chat view's own props with the host queue's. */
+export type ViewProps = MobileNativeChatViewProps & MobileNativeChatQueueProps
+export { hostQueueComposerPlaceholder as placeholder } from './mobile-native-chat-composer-placeholder'
 
 function rowItems(
   snapshot: TerminalMessageQueueSnapshot,

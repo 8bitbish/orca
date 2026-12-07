@@ -14,6 +14,8 @@ import {
   MarkdownText
 } from './mobile-markdown-text'
 import { MobileMarkdownRemoteImage } from './blocks/MobileMarkdownRemoteImage'
+import { MobileMarkdownRemoteImageGate } from './blocks/MobileMarkdownRemoteImageGate'
+import { classifyRemoteChatImageUrl } from '../../../../src/shared/native-chat/media/remote-chat-image-url'
 import { MarkdownTextContext } from './mobile-markdown-text-setup'
 import { MarkdownLinkHandlerContext } from './links/markdown-link-handler'
 import { useMobileMarkdownTree } from './parsing/use-mobile-markdown-tree'
@@ -53,6 +55,8 @@ type Props = {
   selectable?: boolean
   // Enable ::orca-visual directives only in assistant native-chat prose; keep callback identity stable for memoization.
   renderImage?: (href: string, alt: string, width?: number) => ReactNode
+  /** Auto-load remote https images without tap-to-load (opt-in for GitHub PR/Issue surfaces only). */
+  autoLoadRemoteImages?: boolean
   renderVisual?: (directive: NativeChatVisualDirective, index: number) => ReactNode
   // Close incomplete streaming markup like desktop; diagrams remain code until text stops.
   growing?: boolean
@@ -67,11 +71,27 @@ type Props = {
   slackMentions?: boolean
 }
 
-/** Without a surface's own image renderer, https images draw from the web (GitHub text). */
+/** Opt-in auto-loading for GitHub PR/issue text surfaces. */
 function renderRemoteImage(href: string, alt: string, width?: number): ReactNode {
   return /^https:\/\//i.test(href) ? (
     <MobileMarkdownRemoteImage uri={href} alt={alt} width={width} />
   ) : null
+}
+
+/** Safe default for chat/bot/agent surfaces: require tap-to-load before fetching remote images. */
+function renderGatedRemoteImage(href: string, alt: string, width?: number): ReactNode {
+  const remote = classifyRemoteChatImageUrl(href)
+  if (!remote) {
+    return null
+  }
+  return (
+    <MobileMarkdownRemoteImageGate
+      key={remote.url}
+      remote={remote}
+      alt={alt}
+      renderLoaded={() => <MobileMarkdownRemoteImage uri={remote.url} alt={alt} width={width} />}
+    />
+  )
 }
 
 function MobileMarkdownContent({
@@ -86,6 +106,7 @@ function MobileMarkdownContent({
   markupPreviews = false,
   renderVisual,
   renderImage,
+  autoLoadRemoteImages = false,
   growing = false,
   streaming = false,
   chatMath = false,
@@ -157,7 +178,7 @@ function MobileMarkdownContent({
     directives,
     cards,
     renderVisual,
-    renderImage: renderImage ?? renderRemoteImage,
+    renderImage: renderImage ?? (autoLoadRemoteImages ? renderRemoteImage : renderGatedRemoteImage),
     mermaidOccurrences: new Map(),
     markupPreviews,
     markupOccurrences: new Map(),

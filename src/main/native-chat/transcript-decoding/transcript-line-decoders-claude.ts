@@ -10,11 +10,9 @@ import { extractString } from '../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../../ai-vault/parsing/session-json-object'
 import { timestampMs } from '../../ai-vault/parsing/session-record-time'
 import { imageSourcePathFromText } from '../../../shared/native-chat/transcript/images/native-chat-image-transcript-markers'
-import {
-  isClaudeNoResponseFiller,
-  isHarnessTurnOpenerRecord
-} from './transcript-claude-harness-turn-records'
-import { claudeContentBlocks, claudeThinkingOnlyBlocks } from './transcript-record-blocks'
+import { isHarnessTurnOpenerRecord } from './transcript-claude-harness-turn-records'
+import { claudeAssistantAside } from './transcript-claude-assistant-asides'
+import { claudeContentBlocks } from './transcript-record-blocks'
 import { isClaudeToolResultContent } from '../../../shared/agent-hook-listener/providers/claude/transcripts/claude-tool-content'
 import { isKnownRasterImageMimeType } from '../../../shared/file-preview/raster-image-preview-limits'
 import { unwrapClaudePastedContentBlock } from '../../../shared/agent-hook-listener/providers/claude/transcripts/claude-pasted-content'
@@ -22,6 +20,7 @@ import { unwrapClaudeBashInputBlock } from '../../../shared/agent-hook-listener/
 import { claudeInterruptedMessageId } from './transcript-turn-markers'
 import { claudeAbsorbedPromptMessage } from './transcript-claude-absorbed-prompt'
 import { claudeStopHookFeedbackRow } from '../../claude/structured/journal/claude-stop-hook-feedback'
+import { claudeCompactionRow } from '../../claude/structured/journal/claude-journal-compactions'
 import { structuredAgentSessionStatusBlock } from '../../../shared/agent-session/view/structured-agent-session-status-block'
 import {
   claudeMessageWithoutSyntheticText,
@@ -119,6 +118,15 @@ function decodeClaudeTranscriptRecord(
       ...parent
     }
   }
+  if (role === 'system' && record.subtype === 'compact_boundary' && record.isSidechain !== true) {
+    return {
+      id: recordMessageId,
+      role: 'system',
+      blocks: [structuredAgentSessionStatusBlock(claudeCompactionRow(record))],
+      timestamp,
+      source: 'transcript'
+    }
+  }
   if (role !== 'user' && role !== 'assistant') {
     return null
   }
@@ -134,20 +142,9 @@ function decodeClaudeTranscriptRecord(
     }
   }
   const message = asRecord(record.message)
-  if (role === 'assistant' && isClaudeNoResponseFiller(message)) {
-    // Why: the harness's stand-in reply to a meta turn. Drawn, it is the newest prose of the
-    // turn it lands in, so it would stand as that turn's answer and fold the real reply away.
-    return null
-  }
-  const thought = role === 'assistant' ? claudeThinkingOnlyBlocks(message?.content) : null
-  if (thought) {
-    return {
-      id: extractString(record.uuid) ?? extractString(message?.id) ?? fallbackId,
-      role: 'reasoning',
-      blocks: thought,
-      timestamp,
-      source: 'transcript'
-    }
+  const aside = claudeAssistantAside(record, message, fallbackId, timestamp)
+  if (aside !== undefined) {
+    return aside
   }
   const editPatch = claudeEditPatch(record)
   const contentBlocks = claudeContentBlocks(message?.content)
