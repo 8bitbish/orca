@@ -50,6 +50,7 @@ export type NativeChatDeliveryNotice =
       text?: never
       onDismiss?: never
       onEdit?: never
+      onRetry?: never
       onSend?: never
       onSendAgain?: never
       waiting?: never
@@ -58,7 +59,7 @@ export type NativeChatDeliveryNotice =
       signIn?: never
     }
   | {
-      sending?: never
+      sending?: true
       text: string
       detail?: string
       failureKind?: string
@@ -66,9 +67,10 @@ export type NativeChatDeliveryNotice =
       signIn?: { agentName: string; account?: AgentSessionAccountKind }
       onDismiss?: () => void
       onEdit?: () => void
+      onRetry?: () => void
       onSend?: () => void
       onSendAgain?: () => void
-      /** Not a failure: the message waits for its host, so the line reads quiet. */
+      /** Not a failure: the message waits for its host or upload, so the line reads quiet. */
       waiting?: true
     }
 

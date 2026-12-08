@@ -9,6 +9,7 @@ import { withNativeChatReplyContext } from '../reply/native-chat-reply-quote'
 import type { NativeChatPickerState } from '../pickers/use-native-chat-picker-state'
 import {
   hasNativeChatStagedFiles,
+  hasRestoredNativeChatDraftPaths,
   captureNativeChatStagedInput
 } from '../../drafts/native-chat-draft-attachment-staging'
 import { mayHoldAgentReferences } from '../../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
@@ -138,9 +139,9 @@ export function useNativeChatStructuredComposerSend({
       const isCurrent = structuredTransport.capturePresentation()
       const revealAdmitted =
         structuredTransport.captureAdmittedReveal?.() ?? structuredTransport.onSubmitted
+      // A card reply is typed text, so it carries none of the draft's references.
       if (
-        !options?.keepDraft &&
-        mayHoldAgentReferences(submittedText) &&
+        mayHoldAgentReferences(options?.keepDraft ? '' : submittedText) &&
         (!hostCommand ||
           (structuredTransport.threadGoal && isStructuredAgentSessionGoalCommand(text)))
       ) {
@@ -175,10 +176,11 @@ export function useNativeChatStructuredComposerSend({
       )
       // A card reply leaves the draft, and the files staged with it, for the user's own send.
       const stagedInput =
-        !hostCommand &&
-        !options?.keepDraft &&
+        !(hostCommand || options?.keepDraft) &&
         !structuredTransport.attachmentStagingScope &&
-        hasNativeChatStagedFiles(draftScopeKey)
+        (hasNativeChatStagedFiles(draftScopeKey) ||
+          (structuredTransport.runtimeEnvironmentId !== null &&
+            hasRestoredNativeChatDraftPaths(draftScopeKey)))
           ? captureNativeChatStagedInput(draftScopeKey, { text, attachments })
           : undefined
       let transferred = false

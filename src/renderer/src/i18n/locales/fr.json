@@ -1016,6 +1016,7 @@
       "modelListFallback": "Liste intégrée. Orca n’a pas pu obtenir de liste de modèles depuis cet hôte.",
       "chatUnavailableOnWindows": "{{value0}} Chat n’est pas encore disponible sous Windows : {{value0}} s’ouvre donc dans un terminal sur cet hôte. Les chats sur un hôte macOS ou Linux fonctionnent toujours.",
       "undetectedCommandHint": "Si la CLI {{agent}} est installée hors de PATH, saisissez le chemin complet de son exécutable sur cet hôte.",
+      "chatCommandTerminalOnly": "Le paramètre Commande ne s’applique que lorsque {{agent}} s’ouvre dans la CLI. Les chats lancent {{agent}} avec {{command}}.",
       "agentActions": "Actions de {{agent}}",
       "showAgentDetails": "Afficher les détails de {{agent}}",
       "hideAgentDetails": "Masquer les détails de {{agent}}",
@@ -2077,7 +2078,16 @@
     "integrations": {
       "gitea": {
         "tokenNeedsServerUrlMessage": "<tokenEnv>{{tokenEnv}}</tokenEnv> est défini. Saisissez l’URL de votre serveur Gitea ci-dessous (ou définissez <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>) pour qu’Orca envoie votre jeton uniquement à votre hôte Gitea.",
-        "configureServerUrlMessage": "Les dépôts publics sont détectés à partir de leur dépôt distant Git. Pour les dépôts privés, définissez <tokenEnv>{{tokenEnv}}</tokenEnv> et saisissez l’URL de votre serveur Gitea ci-dessous (ou définissez <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>)."
+        "configureServerUrlMessage": "Les dépôts publics sont détectés à partir de leur dépôt distant Git. Pour les dépôts privés, définissez <tokenEnv>{{tokenEnv}}</tokenEnv> et saisissez l’URL de votre serveur Gitea ci-dessous (ou définissez <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>).",
+        "invalidServerUrl": "Saisissez une URL de serveur Gitea valide commençant par http:// ou https://.",
+        "serverUrlPlaceholder": "https://git.company.com",
+        "serverUrlLabel": "URL du serveur Gitea",
+        "saveServerUrl": "Enregistrer",
+        "saveFailed": "Impossible d’enregistrer l’URL du serveur Gitea.",
+        "envOverrideNotice": "<baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> est définie dans cet environnement et remplace l’URL enregistrée dans les Paramètres.",
+        "remoteHostUnsupported": "Mettez à jour Orca sur cet hôte ou définissez <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> pour configurer l’URL du serveur Gitea.",
+        "loadFailed": "Impossible de charger l’URL du serveur Gitea enregistrée pour cet hôte.",
+        "retryLoad": "Réessayer"
       }
     }
   },
@@ -2190,7 +2200,9 @@
     "taskSearchRetry": "Réessayer",
     "goToWebsite": "Accéder à {{value0}}",
     "websiteBadge": "Site web",
-    "openWebsiteInNewTab": "Ouvrir dans un nouvel onglet de navigateur"
+    "openWebsiteInNewTab": "Ouvrir dans un nouvel onglet de navigateur",
+    "noMatches": "Aucun résultat",
+    "loadingResults": "Chargement des résultats de recherche"
   },
   "auto": {
     "App": {
@@ -2416,6 +2428,7 @@
           "removeProjectFailed": "Échec de la suppression du projet",
           "wslFilesystemBoundaryTitle": "Ce projet est stocké sur un lecteur Windows",
           "wslFilesystemBoundaryDescription": "Git pour ce projet s'exécute dans {{distro}}, qui atteint les lecteurs Windows via le pont du système de fichiers WSL. Attendez-vous à ce que git soit environ 20 fois plus lent que sur une copie stockée dans {{distro}}.",
+          "moveProjectFailed": "Impossible de déplacer le projet",
           "moveToGroupOtherHost": "Impossible de déplacer le projet dans le groupe",
           "moveToGroupOtherHostDesc": "L’ordinateur sur lequel ce projet s’exécute n’a pas ce groupe. Un projet ne peut rejoindre que les groupes enregistrés sur son propre ordinateur.",
           "pendingRemovalRefused": "Le serveur a conservé un projet que vous avez supprimé pendant qu'il était hors ligne",
@@ -3829,8 +3842,7 @@
         "workspaceSection": "Espace de travail",
         "noWorkspaceYet": "Aucun pour l'instant",
         "issueDescriptionLabel": "Description de l’issue",
-        "namedUserUpdatedIssue": "{{name}} a mis à jour l’issue · {{time}}",
-        "someoneUpdatedIssue": "Quelqu’un a mis à jour l’issue · {{time}}"
+        "issueUpdated": "Mis à jour {{time}}"
       },
       "LinearItemDrawer": {
         "04008e6c46": "Démarrer l'espace de travail",
@@ -5956,7 +5968,10 @@
             "staleCodexSessions_many": "{{count}} sessions Codex utilisent encore l’ancien compte.",
             "windowWeeks": "{{value0}} sem.",
             "museUsageMenu": "Utilisation de Muse",
-            "antigravityUsageMenu": "Utilisation d’Antigravity"
+            "antigravityUsageMenu": "Utilisation d’Antigravity",
+            "resetMinuteSuffix": "min",
+            "resetHourSuffix": "h",
+            "resetDaySuffix": "j"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "Connecter un compte",
@@ -10164,47 +10179,22 @@
           "removeProjectCheckout": "Retirer ce checkout d'Orca. Les autres checkouts de ce projet sont conservés.",
           "ee5a290616": "Ouvert en tant que dossier. Les fonctions Git sont indisponibles pour cet espace de travail.",
           "323debba71": "Type :",
-          "hostSetupStateReady": "Prêt",
-          "hostSetupStateNotSetUp": "Non configuré",
-          "hostSetupStateSettingUp": "Configuration en cours",
-          "hostSetupStateError": "Erreur",
-          "hostSetupStateUnsupported": "Non pris en charge",
-          "removeSetup": "Supprimer",
           "hostSetupBlockedVersion": "Version du serveur Orca incompatible",
           "hostSetupMissingCapability": "Mettez à jour Orca sur cet hôte pour configurer des projets",
-          "hostSetupConnectionRequired": "Connectez cet hôte avant d'importer ou de cloner le projet",
           "setupExistingFolderPathPlaceholder": "/path/to/project/on/host",
           "cloneUrlPlaceholder": "URL du dépôt",
           "cloneDestinationPlaceholder": "/destination/on/host",
           "setupKindGit": "Dépôt Git",
           "setupKindFolder": "Dossier",
           "settingUpHost": "Import...",
-          "addingProject": "Ajout...",
-          "setupHost": "Ajouter un projet",
           "cloningHost": "Clonage...",
           "cloneHost": "Cloner",
-          "creatingPendingSetup": "Ajout...",
           "499a437335": "Identité",
           "hostSetupCheckingCapability": "Vérification des capacités de l'hôte",
-          "addProjectHost": "Ajouter le projet à l'hôte",
-          "addProjectHostHelp": "Choisissez où ce projet doit aussi être disponible.",
-          "closeHostSetup": "Fermer",
-          "setupHostLabel": "Hôte",
-          "browseFolder": "Parcourir le dossier",
-          "browseFolderHelp": "Utilisez un checkout ou un dossier existant sur cet hôte.",
-          "otherWaysToAdd": "Autres moyens d'ajout",
           "cloneFromUrl": "Cloner depuis une URL",
-          "cloneFromUrlHelp": "Clonez ce dépôt sur l'hôte sélectionné.",
-          "addPlannedHost": "Placeholder pour l'ajout d'hôte",
-          "addPlannedHostHelp": "Mémorisez cet hôte et terminez l'ajout du projet plus tard.",
           "existingFolder": "Dossier existant",
-          "addPlannedHostToHost": "Ajouter {{host}}",
-          "addPlannedHostConfirm": "Ceci enregistre seulement que le projet doit être disponible sur cet hôte. Vous pourrez ajouter le dossier ou cloner plus tard.",
           "projectRuntimeDescription": "Choisissez si ce projet s'exécute sous Windows ou WSL.",
-          "hostStateDisconnected": "Déconnecté",
-          "hostStateUnknown": "Inconnu",
           "nestedHostLabel": "{{value0}} via {{value1}}",
-          "hostStateWorkspaceWindowClosed": "Fenêtre de l'espace de travail fermée",
           "externalWorktrees": "Worktrees externes",
           "externalWorktreesDescription": "Définir si les worktrees créés hors d'Orca apparaissent pour ce projet.",
           "externalWorktreesInherited": "Utilise le réglage global : {{value0}}",
@@ -15075,7 +15065,7 @@
             "provider": "nom du fournisseur",
             "plan": "forfait (Codex)",
             "windows": "pourcentage de la fenêtre",
-            "reset": "temps restant avant réinitialisation, p. ex. 3h 15m",
+            "reset": "temps restant avant réinitialisation, p. ex. 3h 15min",
             "resetAt": "heure de réinitialisation, p. ex. 20:50",
             "optional": "omis lorsqu'un espace réservé à l'intérieur est vide",
             "namedUsagePools": "groupes d’utilisation nommés, p. ex. pools Antigravity et Cursor"
@@ -15113,6 +15103,9 @@
           "shownPluginCount_other": "{{count}} plugins correspondants affichés, dont celui-ci",
           "shownPluginCount_many": "{{count}} plugins correspondants affichés, dont celui-ci",
           "samePublisher": "Autres éléments répertoriés sous {{value0}}"
+        },
+        "DeepSeekAccountsSection": {
+          "usingEnvOnHostHelp": "Orca lit DEEPSEEK_API_KEY dans l’environnement de l’hôte « {{host}} ». Enregistrez une clé ci-dessous pour l’utiliser à la place."
         }
       },
       "right": {
@@ -21210,7 +21203,6 @@
         "botToolsNeedStatusHooks": "Les bots {{agent}} ont besoin des Hooks de statut des agents : c'est grâce à eux que les outils d'un bot agissent en tant que ce bot. Activez-les pour {{agent}} dans Paramètres → Agents, puis démarrez une nouvelle discussion.",
         "botToolsGatewayOutdated": "La passerelle de {{agent}} exécute encore une ancienne version du plugin Orca, donc les outils de ce bot ne peuvent pas agir en tant que ce bot. Exécutez `hermes gateway stop`, puis démarrez une nouvelle discussion.",
         "launchPreparationFailed": "Orca n'a pas pu préparer le démarrage de {{agent}} sur l'ordinateur qui exécute ce chat.",
-        "conversationOpenElsewhere": "Codex maintient encore cette conversation ouverte. Réessayez dans un instant ou fermez les autres terminaux Codex.",
         "conversationOpenInTerminal": "{{agent}} exécute déjà cette conversation dans un autre terminal. Quittez {{agent}} là-bas ou fermez ce terminal pour continuer ici.",
         "chooseClaudeAccount": "Choisissez-en un ou ajoutez-en un dans les paramètres Comptes Claude.",
         "chooseClaudeAccountThenRunCommand": "Choisissez-en un ou ajoutez-en un dans les paramètres Comptes Claude, puis relancez /{{command}}.",
@@ -21458,6 +21450,8 @@
         "chooseInAgentPicker": "Choisir dans le sélecteur d'agents…",
         "searchModels": "Rechercher des modèles…",
         "noModelsMatch": "Aucun modèle ne correspond à votre recherche.",
+        "noEffortLevels": "Aucun niveau d’effort disponible",
+        "notSet": "Non défini",
         "toggleOption": "Basculer {{value0}}",
         "pillAccessibleName": "{{value0}} {{value1}}",
         "sentNotConfirmed": "Envoyé à l'agent — non confirmé",
@@ -21662,6 +21656,8 @@
         "responding": "L'agent répond",
         "working": "Fonctionnement…",
         "stopping": "Arrêt en cours…",
+        "waitingFor": "En attente : {{agent}}…",
+        "sendingTo": "Envoi à {{agent}}…",
         "queueAfterStop": "Mettez un message en file d'attente pour l'exécuter après l'arrêt",
         "sendAfterStop": "Envoyez un message pour l'exécuter après l'arrêt",
         "thinking": "Réflexion en cours",
@@ -21886,6 +21882,7 @@
         "autoReviewApproveHint": "{{agent}} peut retenter cette action exacte une fois. Sa revue vérifie toujours la nouvelle tentative.",
         "truncatedResponse": "Réponse du fournisseur tronquée (taille d’origine : {{bytes}} octets).",
         "accountSwitch": "Ce tour se termine sur {{from}}. Votre prochain message utilisera {{to}}.",
+        "antigravityNativeAccountChanged": "Le compte natif d’Antigravity a changé. Sélectionnez à nouveau le compte dans « Comptes de fournisseurs d'IA » avant de lancer agy.",
         "accountNotMoved": "Impossible de déplacer ce chat vers {{to}} : {{reason}}",
         "modelFallback": "Claude a changé de modèle : {{from}} → {{to}}.",
         "forkedFrom": "Branche créée à partir de",
@@ -22139,6 +22136,7 @@
       },
       "contextUsage": {
         "label": "Contexte : {{used}} tokens sur {{window}}, {{percent}} % utilisés",
+        "percentLabel": "Contexte utilisé à {{percent}} %",
         "title": "Contexte",
         "estimated": "Estimation basée sur la dernière réponse.",
         "deferredNote": "Chargé à la demande. Non compté dans le total utilisé."
@@ -23215,9 +23213,7 @@
         "stepBlocked": "Fermez ou effacez les notes pour changer d’image",
         "title": "Notes",
         "undo": "Annuler",
-        "zoom": "Zoom",
         "zoomIn": "Zoom avant",
-        "zoomOut": "Zoom arrière",
         "annotateTooLarge": "Cette image est trop grande pour y dessiner des notes (plus de 33 mégapixels).",
         "imageNotReady": "L’image n’est pas encore prête.",
         "closeNoMessageBox": "Aucune zone de message.",
@@ -24719,6 +24715,7 @@
       "markdownOpenFailed": "Impossible d'ouvrir le fichier Markdown.",
       "fileDuplicateFailed": "Impossible de dupliquer « {{name}} ».",
       "fileCreateFailed": "Impossible de créer « {{name}} ».",
+      "undoCreateKeptContent": "L’annulation a conservé « {{name}} », car du contenu a été ajouté après sa création.",
       "fileMoveFailed": "Impossible de déplacer « {{name}} ».",
       "fileRenameFailed": "Impossible de renommer « {{name}} ».",
       "worktreeCreateFailed": "Impossible de créer l’arbre de travail.",
@@ -25665,6 +25662,7 @@
         "kimiConfigInvalid": "La configuration de Kimi est invalide. Vérifiez la configuration du modèle et du fournisseur sur l’hôte d’exécution avant de réessayer.",
         "kimiContinueSessionConflict": "Kimi a reçu des options incompatibles : --continue, --session. Corrigez la recette de génération ou les arguments CLI avant de réessayer.",
         "commandTemplateEmptyDictationCleanup": "Le modèle de commande pour la correction de la dictée est vide.",
+        "claudeCliCannotRunToolFree": "Claude Code doit être mis à jour.",
         "dictationCleanupAgentUnsupported": "Choisissez un agent compatible pour la correction par IA dans Paramètres -> Voix -> Correction. Agents compatibles : {{agents}}, ou Commande personnalisée.",
         "agentCannotGenerateDictationCleanup": "L’agent « {{agent}} » ne prend pas en charge la correction de la dictée. Agents compatibles : {{agents}}, ou Commande personnalisée."
       },
@@ -26904,17 +26902,7 @@
       "addEmoji": "Ajouter un emoji",
       "addEmojiTooltip": "Ajouter un emoji (ou tapez :)",
       "noEmojiFound": "Aucun emoji trouvé",
-      "labels": "Libellés : {{labels}}",
-      "peek": {
-        "closed": "fermée",
-        "open": "ouverte",
-        "merged": "fusionnée",
-        "draft": "brouillon",
-        "failing": "en échec",
-        "running": "en attente",
-        "cancelled": "annulés",
-        "passing": "réussis"
-      }
+      "labels": "Libellés : {{labels}}"
     },
     "attachments": {
       "updateRuntime": "Mettez à jour le runtime distant pour modifier les liens de l'espace de travail",
@@ -27865,6 +27853,7 @@
     "noModels": "Aucun modèle ne correspond à votre recherche.",
     "argumentsTerminalHint": "S’applique uniquement aux lancements dans le terminal (CLI)",
     "searchAgentModels": "Rechercher des modèles {{agent}}…",
+    "searchAllModelsAndAgents": "Rechercher parmi tous les modèles et agents",
     "moreModelsWithCount": "Plus de modèles ({{total}})",
     "select": "Choisir un agent",
     "promptPlaceholder": "Ajouter un prompt (facultatif) : / pour les skills, @ pour les fichiers",
@@ -27874,8 +27863,6 @@
     "installAgent": "Installer {{agent}}",
     "chatTag": "(Chat)",
     "agents": "Agents",
-    "noChat": "Pas de chat pour {{agent}}",
-    "noTerminal": "Pas de terminal pour {{agent}}",
     "openAsChat": "Ouvrir en chat",
     "openAsTerminal": "Ouvrir en terminal",
     "workspaceStartupFailed": "Impossible de démarrer {{agent}}. Vérifiez les arguments de cette configuration et réessayez.",
@@ -31187,7 +31174,6 @@
         "many": "{{bots}} répondent actuellement sur GitHub. Ils s’arrêtent tant que vous ne vous reconnectez pas en tant que @{{login}}."
       },
       "pill": {
-        "on": "<name/> est sur GitHub",
         "saved": "GitHub a enregistré vos modifications",
         "addedRepositories_one": "{{count}} dépôt ajouté",
         "addedRepositories_other": "{{count}} dépôts ajoutés",
@@ -31195,7 +31181,6 @@
         "added": "Ajouts : {{names}}",
         "adding": "Ajout de <name/> à GitHub",
         "stop": "Arrêter l’ajout de {{name}} à GitHub",
-        "review": "Examiner",
         "expand": "Développer",
         "stopTip": "Arrêter"
       },
@@ -31245,6 +31230,7 @@
           "reply": "Je m’en occupe."
         },
         "connectAnother": "Connecter un autre espace de travail Slack",
+        "continue": "Continuer la configuration",
         "connect": "Connecter Slack",
         "openInSlack": "Lui écrire dans Slack",
         "cancel": "Annuler"
@@ -31371,8 +31357,6 @@
         "note": "Valable une fois. Connectez-vous à Slack avec votre propre compte sur cet appareil ; Orca Cloud transmet l’approbation à {{host}}.",
         "noteUntilHere": "Valable une fois, jusqu’à {{time}}. Connectez-vous à Slack avec votre propre compte sur cet appareil.",
         "noteHere": "Valable une fois. Connectez-vous à Slack avec votre propre compte sur cet appareil.",
-        "openOn": "Ouvrir Slack sur {{host}}",
-        "otherDevice": "Approuver sur un autre appareil",
         "linkLabel": "Lien d’approbation Slack",
         "copied": "Copié"
       }

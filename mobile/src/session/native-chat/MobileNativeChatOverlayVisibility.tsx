@@ -1,9 +1,13 @@
 import { Activity, memo, useState } from 'react'
 import { useRouteShown } from '../../navigation/route-shown'
 import {
-  MobileNativeChatOverlayContent,
+  MobileNativeChatOverlayContent as OverlayBody,
   type MobileNativeChatOverlayProps
 } from './MobileNativeChatOverlay'
+import { withMobileNativeChatProjects } from '../project-cards/MobileNativeChatOverlayProjects'
+
+// Project chips and cards read their host from the provider this wraps the overlay in.
+const MobileNativeChatOverlayContent = withMobileNativeChatProjects(OverlayBody)
 
 // Freeze props while hidden so the starved lane never re-renders the hidden tree, without render-phase setState/ref mutation.
 const FrozenWhenHiddenOverlayContent = memo(

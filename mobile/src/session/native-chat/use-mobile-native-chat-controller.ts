@@ -2,7 +2,6 @@ import { asyncQuestionSourceScope } from '../../../../src/shared/native-chat/inp
 import { useLayoutEffect, useRef, type MutableRefObject } from 'react'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { ConnectionState } from '../../transport/connection/connection-state'
-import type { MobileNativeChatTab } from './conversation/mobile-native-chat-eligibility'
 import type { StructuredAgentSessionHostSupport } from './agent-session/mobile-structured-agent-session-host-support'
 import { useMobileNativeChatDrafts } from './composer/drafts/use-mobile-native-chat-drafts'
 import { useMobileNativeChatWorkspaceCatalog } from './composer/attachments/use-mobile-native-chat-workspace-catalog'
@@ -20,20 +19,14 @@ import { useMobileNativeChatPlacedPending } from './use-mobile-native-chat-place
 import { mobileNativeChatScopeKey } from './conversation/mobile-native-chat-scope-key'
 import { useMobileNativeChatCiResultLines } from './preferences/use-mobile-native-chat-ci-result-lines'
 
-export function useMobileNativeChatController(args: {
+type ControllerArgs = Parameters<typeof useMobileNativeChatActiveResolution>[0] & {
   itemLink?: Parameters<typeof useMobileNativeChatSessionLane>[0]['itemLink']
   client: RpcClient | null
   /** The route's paired host; differs from `client` only when a server executes the workspace. */
   pairedHostClient: RpcClient | null
-  hostId: string
-  worktreeId: string
-  activeSessionTab: MobileNativeChatTab | null
-  activeSessionTabId: string | null
-  activeHandleRef: MutableRefObject<string | null>
   /** The active tab's terminal handle; the host queue is addressed by it. */
   activeHandle?: string | null
   deviceTokenRef: MutableRefObject<string | null>
-  nativeChatTranscriptIsLocalReadable: boolean
   nativeChatInputLeaseReady: boolean
   /** Live socket state; the lease collapses on disconnect but one render later. */
   connState: ConnectionState
@@ -42,7 +35,9 @@ export function useMobileNativeChatController(args: {
   // Any accepted chat write clears the held failure banner, including answers and permission replies.
   onQueuedEditNotice?: (message: string) => void
   onSendResolved: () => void
-}): MobileNativeChatController {
+}
+
+export function useMobileNativeChatController(args: ControllerArgs): MobileNativeChatController {
   const {
     client,
     hostId,

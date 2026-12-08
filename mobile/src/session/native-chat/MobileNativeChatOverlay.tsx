@@ -12,7 +12,6 @@ import type { MobileNativeChatController } from './mobile-native-chat-controller
 import { useMobileNativeChatFiles } from './links/use-mobile-native-chat-files'
 import type { MobileNativeChatStructuredComposer } from './composer/commands/mobile-native-chat-structured-composer'
 import { useMobileNativeChatOverlayRows } from '../use-mobile-native-chat-overlay-rows'
-import { withMobileNativeChatProjects } from '../project-cards/MobileNativeChatOverlayProjects'
 import { useMobileNativeChatComposerTray } from './composer/menus/use-mobile-native-chat-composer-tray'
 import { MobileAgentMessageContext } from './transcript/agent-messages/mobile-agent-message-context'
 import { useMobileNativeChatVisualRenderer } from './visual/MobileNativeChatVisual'
@@ -42,6 +41,8 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 export type MobileNativeChatOverlayProps = {
   controller: MobileNativeChatController
   imageSource?: MobileNativeChatImageSource
+  hostId?: string
+  executionHost?: string
   /** The workspace's folder on its host; null until known, which leaves chat paths unchecked. */
   worktreePath: string | null
   worktreeHostId?: string | null
@@ -81,14 +82,11 @@ export type MobileNativeChatOverlayProps = {
   hostOutage?: MobileNativeChatHostOutage | null
 }
 
-// Project chips and cards read their host from the provider this wraps the overlay in.
-export const MobileNativeChatOverlayContent = withMobileNativeChatProjects(
-  MobileNativeChatOverlayBody
-)
-
-function MobileNativeChatOverlayBody({
+export function MobileNativeChatOverlayContent({
   controller,
   imageSource,
+  hostId,
+  executionHost,
   worktreePath,
   worktreeHostId,
   connState,
@@ -176,6 +174,8 @@ function MobileNativeChatOverlayBody({
   const detailSource = useMobileNativeChatDetailSource(itemSource, fullContent.detail)
   const { mentionFiles, markdownLinks, openFile } = useMobileNativeChatFiles({
     controller,
+    hostId,
+    executionHost,
     worktreePath,
     worktreeHostId,
     imageSource,
@@ -277,6 +277,7 @@ function MobileNativeChatOverlayBody({
       onOpenUrlInOrca={onOpenUrlInOrca}
       linkOpenMode={linkOpenMode}
       rewind={controller.nativeChatRewind}
+      rewindUnavailable={controller.nativeChatRewindUnavailable}
     >
       <MobileMarkdownLinksContext.Provider value={markdownLinks}>
         <MobileQueuedMessageComposerContext.Provider value={queuedComposerContext}>
@@ -387,6 +388,7 @@ function MobileNativeChatOverlayBody({
                       onNeedSkills={controller.loadNativeChatSkills}
                       sessionOptions={controller.nativeChatSessionOptions}
                       contextUsage={controller.nativeChatContextUsage}
+                      promptSuggestion={controller.nativeChatPromptSuggestion}
                       structuredComposer={structuredComposer}
                       keyboardInset={keyboardInset}
                     />

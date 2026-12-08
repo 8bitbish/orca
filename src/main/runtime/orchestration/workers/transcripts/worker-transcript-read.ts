@@ -87,7 +87,8 @@ export async function readWorkerTranscript(args: {
   try {
     filePath = await resolveSessionFilePath(args.agent, args.sessionId, {
       transcriptPath: args.transcriptPath,
-      wslDistro: args.wslDistro
+      wslDistro: args.wslDistro,
+      includeCompressedCodex: true
     })
   } catch {
     return { ok: false, reason: 'transcript_unreadable', warnings: [] }
