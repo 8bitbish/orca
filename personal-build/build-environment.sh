@@ -9,6 +9,10 @@ PERSONAL_BUILD_FORK=8bitbish/orca
 # the same identity or the updater refuses it, so replacing it means one manual reinstall.
 PERSONAL_BUILD_SIGNING_IDENTITY='A8871A7396236A77AD3788E5E2FAC717D0FD9C84'
 
+# Xcode 27's strip corrupts Rust 1.94 proc-macro dylibs ("mis-aligned LINKEDIT string pool"), so
+# the Rust helpers failed to build. Strip only the shipped binaries, not build-time proc-macros.
+export CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_STRIP=false
+
 personal_build_has_signing_identity() {
   local identities
   # Capture first: under pipefail, grep -q exiting early fails the pipeline.
