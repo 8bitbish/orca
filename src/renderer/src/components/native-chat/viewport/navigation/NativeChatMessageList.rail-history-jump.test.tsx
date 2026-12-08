@@ -104,7 +104,9 @@ function PagedTranscript({
         .map((entry) => ({
           id: entry.id,
           text: entry.blocks[0]?.type === 'text' ? entry.blocks[0].text : '',
-          hasImages: false
+          hasImages: false,
+          slotIndex: null,
+          timestamp: null
         })),
     [loaded]
   )

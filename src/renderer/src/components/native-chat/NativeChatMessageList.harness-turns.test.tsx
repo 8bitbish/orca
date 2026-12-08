@@ -29,28 +29,28 @@ import type { NativeChatLiveSession } from './session/terminal/read/native-chat-
 const TEST_VIEWPORT_HEIGHT_PX = 1_000_000
 const TEST_ROW_HEIGHT_PX = 48
 
-/** Give non-windowing component tests a measurable viewport that contains every fixture row. */
+/** A viewport tall enough to mount every fixture row; rows measure short so all of them fit. */
 function installNativeChatMessageListTestViewport(): () => void {
-  const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')
-  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
-    configurable: true,
-    get(this: HTMLElement): number {
-      if (this.hasAttribute('data-native-chat-scroll')) {
-        return TEST_VIEWPORT_HEIGHT_PX
-      }
-      if (this.dataset.index !== undefined) {
-        return TEST_ROW_HEIGHT_PX
-      }
-      return original?.get?.call(this) ?? 0
-    }
-  })
-  return () => {
-    if (original) {
-      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', original)
-    } else {
-      Reflect.deleteProperty(HTMLElement.prototype, 'offsetHeight')
-    }
-  }
+  const height = (element: HTMLElement): number =>
+    element.dataset.index === undefined ? TEST_VIEWPORT_HEIGHT_PX : TEST_ROW_HEIGHT_PX
+  const spies = [
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return height(this)
+    }),
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return height(this)
+    }),
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return new DOMRect(0, 0, 800, height(this))
+    })
+  ]
+  return () => spies.forEach((spy) => spy.mockRestore())
 }
 
 // Scrubbed records from a Claude Code 2.1.286 session: two prompts, each answered and then
