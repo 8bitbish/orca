@@ -80,6 +80,12 @@ pnpm typecheck || stop "Type check failed." 11
 npx vitest run --config config/vitest.config.ts \
   src/renderer/src/components/native-chat src/shared/native-chat ||
   stop "Native chat tests failed." 11
+# The server only serves eager + lazy RPC groups; a personal method missing from them answers
+# method_not_found on the phone (1.4.287-1.4.304: every Companion proof image).
+npx vitest run --config config/vitest.config.ts \
+  src/main/runtime/rpc/methods/lazy-rpc-method-registry.test.ts \
+  src/main/runtime/rpc/methods/lazy-personal-rpc-method-groups.test.ts ||
+  stop "RPC method registry tests failed: a method is not reachable through the lazy groups." 11
 # Upstream's updater tests pin its own release URLs; run them against that owner so they
 # still catch behaviour changes, then restore the fork owner.
 feed_constant=src/main/updater-release-repository.ts
