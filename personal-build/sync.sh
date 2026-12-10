@@ -32,6 +32,14 @@ unmerged() { git diff --name-only --diff-filter=U; }
 stage "Preflight"
 [ "$(git branch --show-current)" = personal ] || stop "Not on the personal branch." 1
 personal_build_use_pinned_pnpm
+# gh's active account can be switched by other tools mid-run (Companion's release.sh restores the
+# work account, 10 Dec: the release then failed with 'workflow scope may be required'). Use the
+# fork owner's own token for every gh call here.
+if [ -z "${GH_TOKEN:-}" ]; then
+  GH_TOKEN=$(gh auth token --user "${PERSONAL_BUILD_FORK%%/*}") ||
+    stop "gh has no login for ${PERSONAL_BUILD_FORK%%/*}." 13
+  export GH_TOKEN
+fi
 # Tags only: upstream has branches differing only in case, which this filesystem can't store.
 git fetch -q --no-tags upstream '+refs/tags/v*:refs/tags/v*'
 upstream_tag=$(personal_build_latest_upstream_tag)
