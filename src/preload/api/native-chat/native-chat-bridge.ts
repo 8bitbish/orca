@@ -73,6 +73,13 @@ export const nativeChatApi = {
     ipcRenderer.invoke('nativeChat:proofImage', request),
   proofVideo: (request: NativeChatProofVideoRequest) =>
     ipcRenderer.invoke('nativeChat:proofVideo', request),
+  captureFrame: (rect: {
+    x: number
+    y: number
+    width: number
+    height: number
+  }): Promise<{ png: Uint8Array; width: number; height: number }> =>
+    ipcRenderer.invoke('nativeChat:captureFrame', rect),
   getConversationNameFailureOutput: (sessionId: string): Promise<string | null> =>
     ipcRenderer.invoke('nativeChat:conversationNameFailureOutput', sessionId)
 } satisfies PreloadApi['nativeChat']
