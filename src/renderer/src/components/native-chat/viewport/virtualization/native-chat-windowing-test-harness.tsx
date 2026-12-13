@@ -187,7 +187,7 @@ type FakeResizeObservation = {
 
 const resizeObservations = new Set<FakeResizeObservation>()
 
-/** Deliver resize changes only on simulated paint; omit borderBoxSize to exercise offsetHeight fallback. */
+/** Deliver resize changes only on simulated paint; an empty borderBoxSize exercises the offsetHeight fallback. */
 export function stubResizeObserver(): () => void {
   const original = window.ResizeObserver
   class TestResizeObserver {
@@ -226,7 +226,7 @@ export function deliverResizes(accept: (target: Element) => boolean = () => true
       const height = (target as HTMLElement).offsetHeight
       if (height !== lastHeight) {
         observation.observed.set(target, height)
-        entries.push({ target } as unknown as ResizeObserverEntry)
+        entries.push({ target, borderBoxSize: [] } as unknown as ResizeObserverEntry)
       }
     }
     if (entries.length > 0) {

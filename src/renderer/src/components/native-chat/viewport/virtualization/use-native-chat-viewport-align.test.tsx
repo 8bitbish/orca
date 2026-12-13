@@ -114,7 +114,7 @@ describe('useNativeChatViewportAlign', () => {
     [900, 750, 100, 140],
     [288.015625, 288.03125, 44, 22]
   ])(
-    'anchors a backward reader only for a cached row reflowing from %s to %s px',
+    'anchors a backward reader for every height change of a row above, reflowing from %s to %s px',
     (from, to, oldSize, newSize) => {
       let measure: (width: number, height: number) => void
       vi.stubGlobal(
@@ -153,20 +153,20 @@ describe('useNativeChatViewportAlign', () => {
       }
       act(() => scroller.scrollTo({ top: 2000 }))
 
+      // Personal build: compensation ignores scroll direction, so a late settle above never shifts the view.
       let top = scrollBack()
       act(() => measure(from, oldSize + 5))
-      expect(scroller.scrollTop).toBe(top)
+      expect(scroller.scrollTop).toBe(top + 5)
       top = scrollBack()
       row.rerender(<div key="remounted" data-index="14" ref={view.current?.measureRow} />)
       act(() => measure(to, newSize))
       expect(scroller.scrollTop).toBe(top + newSize - (oldSize + 5))
       top = scrollBack()
       act(() => measure(to, newSize + 5))
-      expect(scroller.scrollTop).toBe(top)
+      expect(scroller.scrollTop).toBe(top + 5)
       // A width-only observation never enters resizeItem's adjustment callback.
       act(() => measure(from, newSize + 5))
-      act(() => measure(from, newSize + 10))
-      expect(scroller.scrollTop).toBe(top)
+      expect(scroller.scrollTop).toBe(top + 5)
     }
   )
 
