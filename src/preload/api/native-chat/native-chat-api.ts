@@ -8,6 +8,7 @@ import type {
   NativeChatMessage,
   NativeChatTurnLifecycle
 } from '../../../shared/native-chat/native-chat-types'
+import type { GrokTranscriptLookup } from '../../../shared/native-chat/grok-transcript-lookup'
 import type {
   NativeChatSlackImageRequest,
   NativeChatSlackImageResult
@@ -110,6 +111,8 @@ export type NativeChatApi = {
     args: NativeChatSubscribeArgs,
     onFrame: (frame: NativeChatSubscriptionFrame) => void
   ) => () => void
+  /** Desktop only: this machine's Grok chat transcript for a session; null when none is found. */
+  resolveGrokTranscriptPath?: (lookup: GrokTranscriptLookup) => Promise<string | null>
   /** A Slack card image from the slack-mcp cache on the chat's host; null when refused,
    *  missing, or the host predates the call. */
   slackImage: (request: NativeChatSlackImageRequest) => Promise<NativeChatSlackImageResult | null>

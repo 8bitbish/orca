@@ -9,6 +9,7 @@ import {
 } from '../../../../native-chat/transcript-tail-reader'
 import { isNativeChatThoughtMarker } from '../../../../../shared/native-chat-thought-marker'
 import { decodeClaudeTranscriptLine } from '../../../../native-chat/transcript-decoding/transcript-line-decoders-claude'
+import { decodeOmpTranscriptLine } from '../../../../native-chat/transcript-decoding/transcript-line-decoders-omp'
 import {
   boundWorkerTranscriptMessages,
   boundWorkerTranscriptNewest,
@@ -73,7 +74,9 @@ export async function readWorkerTranscript(args: {
   const agentDecode: NativeChatLineDecoder | null =
     transcriptAgent === 'claude'
       ? decodeClaudeTranscriptLine
-      : nativeChatLineDecoderForAgent(args.agent)
+      : transcriptAgent === 'omp'
+        ? decodeOmpTranscriptLine
+        : nativeChatLineDecoderForAgent(args.agent)
   const decode: NativeChatLineDecoder | null = agentDecode
     ? (line, fallbackId) => {
         const message = agentDecode(line, fallbackId)

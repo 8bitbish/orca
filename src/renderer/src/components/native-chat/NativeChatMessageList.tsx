@@ -5,7 +5,6 @@ import { useNativeChatToolRunScroll as useToolRunScroll } from './viewport/scrol
 import { NativeChatTranscriptColumn } from './NativeChatTranscriptColumn'
 import { NativeChatNewRowsAnnouncement } from './viewport/new-rows/NativeChatNewRowsMarker'
 import { useNativeChatNewRowsMarker } from './viewport/new-rows/native-chat-new-rows-marker'
-import { useNativeChatReaderActs } from './viewport/new-rows/use-native-chat-reader-acts'
 import { useNativeChatRowTypography } from './viewport/virtualization/use-native-chat-row-typography'
 import { useCallback, useMemo, useRef } from 'react'
 import { useAppStore } from '@/store'
@@ -288,14 +287,10 @@ export function NativeChatMessageList({
     navigation.beginNavigation()
     transcriptScroll.recordReaderScroll()
   }, [navigation, transcriptScroll])
-  const { onReaderAct, onTranscriptFocus } = useNativeChatReaderActs(
-    transcriptWindow.releaseEndPin,
-    newRows.readerActed
-  )
   const readerInput = useNativeChatReaderScrollInput(scrollRef, {
     onReaderScroll,
     onTakeScroll: transcriptWindow.cancelAlign,
-    onReaderAct,
+    onReaderAct: transcriptWindow.releaseEndPin,
     onLeaveEnd: readerLeavesEnd,
     onScrollGesture: transcriptScroll.forwardedGesture
   })
@@ -323,7 +318,6 @@ export function NativeChatMessageList({
     onToggleExpandedTurn: toggleExpandedTurn,
     onOpenSubagent: scope.open,
     onScrollMessageToTop: scrollMessageToTop,
-    readerAtEnd,
     onRevealDiff: navigation.revealDiff
   })
 
@@ -335,7 +329,7 @@ export function NativeChatMessageList({
             {scope.header}
             <NativeChatTranscriptViewport
               scrollRef={scrollRef}
-              scrollerProps={{ onScroll, onFocus: onTranscriptFocus, ...readerInput.scrollerProps }}
+              scrollerProps={{ onScroll, ...readerInput.scrollerProps }}
               toolRunScroll={toolRunScroll}
               forwardedGesture={readerInput.forwardedGesture}
               // An older window's end isn't the latest, so the jump stays offered there.
@@ -362,7 +356,7 @@ export function NativeChatMessageList({
               {showOlderHistory && (
                 <NativeChatOlderHistoryRow olderHistory={olderHistory} loadingEarlier={paging} />
               )}
-              <div className={nativeChatTranscriptOuterClass(rail.visible, scope.inSheet)}>
+              <div className={nativeChatTranscriptOuterClass(scope.inSheet)}>
                 <NativeChatTranscriptColumn
                   ref={measureContent}
                   botFindUnfolded={botChat ? unfoldedForFind : undefined}
