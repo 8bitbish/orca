@@ -169,6 +169,7 @@ import {
   AutomationId,
   AutomationList,
   AutomationRunCancel,
+  AutomationRunNow,
   AutomationRuns,
   AutomationUpdate
 } from './automations/automation-params'
@@ -209,6 +210,7 @@ import {
   BotGitHubDefaultBot,
   BotGitHubUnlink,
   BotGitHubUsers,
+  BotIMessageSetup,
   BotLarkAppId,
   BotLarkConnectManual,
   BotLarkDisconnect,
@@ -652,6 +654,9 @@ import {
   GmailSendParams
 } from './google-write-params'
 import {
+  AgentCliAutoPlanParams,
+  AgentCliAutoResultParams,
+  AgentCliAutoRunParams,
   AgentCliUpdateCheckParams,
   AgentCliUpdateRunParams
 } from './host-management/agent-cli-update-params'
@@ -896,6 +901,8 @@ import {
   ProjectHostSetupDelete,
   ProjectHostSetupExistingFolder,
   ProjectHostSetupUpdate,
+  ProjectList,
+  ProjectReadInlineIcons,
   ProjectSecretBindingDelete,
   ProjectSecretBindingSet,
   ProjectSecretBindingsList,
@@ -979,6 +986,7 @@ import {
   WorktreeSelector as WorktreeSelectorOfGitCoreParams
 } from './source-control/git-core-params'
 import {
+  GitBulkDiscard,
   GitBulkPaths,
   GitBulkStage,
   GitCheckout,
@@ -1344,6 +1352,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentActivity.marks': AgentActivityMarksParams,
   'agentActivity.orchestration': AgentActivityOrchestrationParams,
   'agentActivity.setRead': AgentActivitySetReadParams,
+  'agentCliUpdate.autoPlan': AgentCliAutoPlanParams,
+  'agentCliUpdate.autoResult': AgentCliAutoResultParams,
+  'agentCliUpdate.autoRun': AgentCliAutoRunParams,
   'agentCliUpdate.check': AgentCliUpdateCheckParams,
   'agentCliUpdate.run': AgentCliUpdateRunParams,
   'agentCliUpdate.subscribe': null,
@@ -1445,7 +1456,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'automation.create': AutomationCreate,
   'automation.delete': AutomationId,
   'automation.list': AutomationList,
-  'automation.runNow': AutomationId,
+  'automation.runNow': AutomationRunNow,
   'automation.runs': AutomationRuns,
   'automation.show': AutomationId,
   'automation.update': AutomationUpdate,
@@ -1531,6 +1542,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.groups.stop': BotGroupStop,
   'bots.groups.turnRows': BotGroupTurnRows,
   'bots.groups.update': BotGroupUpdate,
+  'bots.imessage.setup': BotIMessageSetup,
   'bots.import.done': BotImportDoneCard,
   'bots.import.plan': BotImportPlanCard,
   'bots.import.sources': BotImportSources,
@@ -1896,7 +1908,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.blame': GitBlame,
   'git.branchCompare': GitBranchCompare,
   'git.branchDiff': GitBranchDiff,
-  'git.bulkDiscard': GitBulkPaths,
+  'git.bulkDiscard': GitBulkDiscard,
   'git.bulkStage': GitBulkStage,
   'git.bulkUnstage': GitBulkPaths,
   'git.cancelGenerateCommitMessage': WorktreeSelectorOfGitCoreParams,
@@ -2358,8 +2370,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'preflight.refreshAgents': PreflightAgentRefresh,
   'project.checkSecretsReadiness': ProjectSecretsReadinessCheck,
   'project.deleteSecretBinding': ProjectSecretBindingDelete,
-  'project.list': null,
+  'project.list': ProjectList,
   'project.listSecretBindings': ProjectSecretBindingsList,
+  'project.readInlineIcons': ProjectReadInlineIcons,
   'project.setSecretBinding': ProjectSecretBindingSet,
   'project.update': ProjectUpdate,
   'projectGroup.checkHooks': ProjectGroupHooksCheck,

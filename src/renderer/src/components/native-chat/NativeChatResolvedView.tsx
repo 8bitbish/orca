@@ -50,6 +50,7 @@ import { useNativeChatProjectReplyChannel } from './native-chat-project-reply-co
 import { NativeChatReplyScope } from './NativeChatReplyScope'
 import { NativeChatQueuedMessages } from './NativeChatQueuedMessages'
 import { useNativeChatPaneQueueStop } from './use-native-chat-pane-queue-stop'
+import { appStoreActions } from '@/store/actions'
 
 export function NativeChatResolvedView({
   paneKey,
@@ -78,7 +79,7 @@ export function NativeChatResolvedView({
     enabled: isVisible
   })
   const launchPrompt = useAppStore((s) => s.nativeChatLaunchPromptByTabId[terminalTabId] ?? null)
-  const clearNativeChatLaunchPrompt = useAppStore((s) => s.clearNativeChatLaunchPrompt)
+  const clearNativeChatLaunchPrompt = appStoreActions.clearNativeChatLaunchPrompt
   const paneLaunchPrompt = launchPrompt?.agent === agent ? launchPrompt : null
   // Adopt the TUI’s unsent launch context into the GUI composer.
   const launchDraftSignal = useNativeChatLaunchDraftSignal({ terminalTabId, agent, session })

@@ -121,7 +121,7 @@ export function NativeChatMessageList({
     latestTurn,
     isWorking
   })
-  const { agentId: subagentId, messages, working, rowsInOrder } = scope
+  const { agentId: subagentId, working, rowsInOrder } = scope
   useRereadWorkersOnNewRows(journalItems?.length ?? 0)
   // Pending/failed reads cannot page; recovery remounts the sentinel to recheck its range.
   const showOlderHistory = hasMore && session.readPhase === 'ready' && scope.pagesHistory
@@ -387,7 +387,11 @@ export function NativeChatMessageList({
               </div>
             </NativeChatTranscriptViewport>
             {workerChip}
-            <NativeChatDockedTaskList key={session.sessionId} messages={messages} />
+            <NativeChatDockedTaskList
+              key={session.sessionId}
+              messages={turnRows.structureMessages ?? turnRows.messages}
+              turnKeys={turnRows.turnKeys}
+            />
           </div>
         </NativeChatPullRequestChangeContext.Provider>
       </NativeChatThoughtTimingContext.Provider>

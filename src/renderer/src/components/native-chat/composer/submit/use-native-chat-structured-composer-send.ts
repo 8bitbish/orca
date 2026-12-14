@@ -31,9 +31,9 @@ import {
   dispatchNativeChatStructuredComposerText,
   nativeChatStructuredSendFailureNotice
 } from './native-chat-structured-composer-dispatch'
-import type { NativeChatComposerSendIntent } from './native-chat-composer-send-intent'
 import type { NativeChatStructuredComposerTransport } from './native-chat-structured-composer-transport'
 import type { NativeChatComposerImageAttachment } from '../../attachments/chips/native-chat-image-attachment'
+import type { NativeChatStructuredComposerSend } from './native-chat-structured-composer-send-type'
 import { nativeChatAttachImagesAgainReason } from '../../attachments/chips/native-chat-image-reattach'
 import { translate } from '@/i18n/i18n'
 import {
@@ -64,13 +64,7 @@ export type UseNativeChatStructuredComposerSendArgs = {
   setCaret: (caret: number) => void
 }
 
-/** A structured send. `keepDraft`: a card's reply, sent as typed text, leaves the draft alone. */
-export type NativeChatStructuredComposerSend = (
-  text: string,
-  attachments?: readonly NativeChatComposerImageAttachment[],
-  intent?: NativeChatComposerSendIntent,
-  options?: { keepDraft?: boolean }
-) => Promise<boolean>
+export type { NativeChatStructuredComposerSend }
 
 /** Clear submitted composer content only after structured transport acceptance. */
 export function useNativeChatStructuredComposerSend({
@@ -153,16 +147,20 @@ export function useNativeChatStructuredComposerSend({
       if (interactionPrefix) {
         text = parseAgentSessionInteractionCommand(agent, text)?.prompt ?? interactionPrefix.prompt
       }
-      const classification = classifySend(text)
       // A reply is part of the message, quoted once here. Only a listed command (the chat's own or
       // the agent's, such as /review) and a picked mode skill go without it, keeping it for the next
       // message: words that merely start like one, such as a path or $HOME, are a message.
       const reply =
-        !hostCommand && !pickedModeSkill && classification !== 'command'
+        !hostCommand && !pickedModeSkill && classifySend(text) !== 'command'
           ? readNativeChatReplyTarget(draftScopeKey)
           : null
       if (reply) {
-        text = withNativeChatReplyContext(text, reply, formatAgentTypeLabel(agent))
+        const body = structuredTransport.addressReply?.(text, reply.groupBotId) ?? { text }
+        if ('error' in body) {
+          structuredTransport.onError(body.error)
+          return false
+        }
+        text = withNativeChatReplyContext(body.text, reply, formatAgentTypeLabel(agent))
       }
       const submission = captureNativeChatComposerSubmission(draftScopeKey)
       let consumed = false
