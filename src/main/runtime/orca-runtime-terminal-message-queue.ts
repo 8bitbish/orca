@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithClosedTabReopen } from './session-tabs/reopen/closed-tab-reopen-runtime'
+import { OrcaRuntimeWithWindowOwnership } from './window-ownership/orca-runtime-window-ownership'
 import {
   TerminalMessageQueueHost,
   type ResolvedTerminalMessageQueueTarget,
@@ -15,7 +15,7 @@ import { watchTranscriptForInterrupts } from '../terminal-message-queue/terminal
 import type { TerminalQueuedMessage } from '../../shared/terminal-message-queue-contract'
 
 /** Hosts the per-terminal message queue next to the PTYs it writes to. */
-export abstract class OrcaRuntimeWithTerminalMessageQueue extends OrcaRuntimeWithClosedTabReopen {
+export abstract class OrcaRuntimeWithTerminalMessageQueue extends OrcaRuntimeWithWindowOwnership {
   readonly terminalMessageQueue = new TerminalMessageQueueHost(
     {
       resolveTarget: (ref) => this.resolveTerminalMessageQueueTarget(ref),
@@ -52,15 +52,15 @@ export abstract class OrcaRuntimeWithTerminalMessageQueue extends OrcaRuntimeWit
   /** Both stores the hook server feeds: the queue's status source and the agent-status store. */
   attachAgentHookServer(
     server: Parameters<typeof messageQueueStatusSourceFromHookServer>[0] &
-      Parameters<OrcaRuntimeWithClosedTabReopen['attachAgentStatusStore']>[0]
+      Parameters<OrcaRuntimeWithWindowOwnership['attachAgentStatusStore']>[0]
   ): () => void {
     this.attachTerminalMessageQueueHookServer(server)
     return this.attachAgentStatusStore(server)
   }
 
   override onPtyExit(
-    ...args: Parameters<InstanceType<typeof OrcaRuntimeWithClosedTabReopen>['onPtyExit']>
-  ): ReturnType<InstanceType<typeof OrcaRuntimeWithClosedTabReopen>['onPtyExit']> {
+    ...args: Parameters<InstanceType<typeof OrcaRuntimeWithWindowOwnership>['onPtyExit']>
+  ): ReturnType<InstanceType<typeof OrcaRuntimeWithWindowOwnership>['onPtyExit']> {
     const [ptyId, exitCode, exitIncarnationId, options] = args
     const pty = this.ptysById.get(ptyId)
     const staleIncarnation =
