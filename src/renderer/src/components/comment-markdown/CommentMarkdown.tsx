@@ -18,6 +18,7 @@ import {
 import { remarkChatMath } from '../../../../shared/markdown/chat-markdown-math'
 import { copyChatMathSelection } from './chat-markdown-math-selection'
 import rehypeRaw from 'rehype-raw'
+import { remarkPlainParagraph } from './remark-plain-paragraph'
 import rehypeSanitize, { type Options as SanitizeSchema } from 'rehype-sanitize'
 import remend from 'remend'
 import { cn } from '@/lib/class-names'
@@ -75,9 +76,10 @@ const commentMarkdownFileUriUrlTransform: UrlTransform = (value, key, node) => {
 
 function remarkNativeChatFileLinks(
   exists: FileLinkExists,
-  windowsHost: boolean
+  windowsHost: boolean,
+  rootName: string | undefined
 ): () => (tree: Parameters<typeof linkNativeChatFilePaths>[0]) => void {
-  return () => (tree) => linkNativeChatFilePaths(tree, exists, windowsHost)
+  return () => (tree) => linkNativeChatFilePaths(tree, exists, windowsHost, rootName)
 }
 
 export function remarkGitHubReferences(
@@ -133,6 +135,8 @@ type CommentMarkdownProps = React.ComponentPropsWithoutRef<'div'> & {
   fileLinkExists?: FileLinkExists
   /** Detected file paths are read as Windows paths; POSIX when unset. */
   fileLinkWindowsHost?: boolean
+  /** The folder name detected relative paths resolve from. */
+  fileLinkRootName?: string
   expandImages?: boolean
   renderCodeBlock?: DocumentCodeBlockRenderer
   /** Document variant only: keeps `orca-worktree:` and Slack chip links and draws them with this. */
@@ -172,6 +176,7 @@ const CommentMarkdown = React.memo(
       allowFileUriLinks = false,
       fileLinkExists,
       fileLinkWindowsHost = false,
+      fileLinkRootName,
       expandImages = false,
       renderCodeBlock,
       renderChatLink,
@@ -234,23 +239,35 @@ const CommentMarkdown = React.memo(
         : commentMarkdownUrlTransform
       return renderChatLink && variant === 'document' ? withChatLinks(base) : base
     }, [allowFileUriLinks, renderChatLink, variant])
-    const activeRemarkPlugins = React.useMemo(() => {
+    const activeRemarkPlugins = React.useMemo<RemarkPlugins>(() => {
       const htmlPlugins = unknownHtmlAsText ? unknownHtmlAsTextRemarkPlugins : remarkPlugins
       const basePlugins = singleTildeStrikethrough
         ? htmlPlugins
         : [...htmlPlugins, doubleTildeStrikethrough]
       const plugins = fileLinkExists
-        ? [...basePlugins, remarkNativeChatFileLinks(fileLinkExists, fileLinkWindowsHost)]
+        ? [
+            ...basePlugins,
+            remarkNativeChatFileLinks(fileLinkExists, fileLinkWindowsHost, fileLinkRootName)
+          ]
         : basePlugins
       const withMath: RemarkPlugins = math ? [...plugins, remarkChatMath] : plugins
       const withFences = trackCodeFences ? [...withMath, remarkMarkdownClosingFence] : withMath
       const withExtension = extension ? [...withFences, ...extension.remarkPlugins] : withFences
-      return githubRepo || linkQualifiedGitHubReferences
-        ? [...withExtension, remarkGitHubReferences(githubRepo ?? null)]
-        : withExtension
+      const withReferences =
+        githubRepo || linkQualifiedGitHubReferences
+          ? [...withExtension, remarkGitHubReferences(githubRepo ?? null)]
+          : withExtension
+      if (extension?.remarkPlugins.length && !extension.extraFlowSyntaxMarkers) {
+        return withReferences
+      }
+      return [
+        ...withReferences,
+        [remarkPlainParagraph, { markers: extension?.extraFlowSyntaxMarkers }]
+      ]
     }, [
       extension,
       fileLinkExists,
+      fileLinkRootName,
       fileLinkWindowsHost,
       githubRepo,
       linkQualifiedGitHubReferences,

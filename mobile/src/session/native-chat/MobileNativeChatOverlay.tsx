@@ -136,9 +136,8 @@ export function MobileNativeChatOverlayContent({
     controller.nativeChatShowsCiResultLines
   )
   const taskList = useMobileNativeChatDockedTaskList(folded, controller.nativeChatTurnJournal)
-  const streaming = controller.nativeChatStreamingText ?? null
-  // Thought timing and the host queue (`folded`, `queue`).
-  const overlayRows = useMobileNativeChatOverlayRows(controller, folded, streaming, images)
+  // Thought timing, the host queue and the streamed reply.
+  const { streaming, ...overlayRows } = useMobileNativeChatOverlayRows(controller, folded, images)
   const senderSource = useContext(MobileAgentMessageContext)
   const dockWorkers = controller.nativeChatWorkerDock
   useLayoutEffect(() => senderSource?.updateDock(dockWorkers), [senderSource, dockWorkers])
@@ -345,6 +344,7 @@ export function MobileNativeChatOverlayContent({
                       onSend={images.sendNativeChat}
                       sendSurfaceId={sendSurfaceId}
                       sessionId={sessionId}
+                      pickedTargetSelection={controller.nativeChatPickedTargetSelection}
                       getSendCompletionGeneration={getSendCompletionGeneration}
                       getComposerEditGeneration={controller.getChatComposerEditGeneration}
                       pending={controller.chatPending}
