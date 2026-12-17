@@ -55,6 +55,7 @@ export type MobileNativeChatController = {
   showNativeChat: boolean
   showNativeChatRef: MutableRefObject<boolean>
   nativeChatAgent: string | null
+  nativeChatPreWorkAgent: string | null
   nativeChatSessionLive: boolean
   chatComposerScopeKey?: string | null
   reportQueuedEditError?: (message: string) => void
