@@ -226,7 +226,8 @@ export function deliverResizes(accept: (target: Element) => boolean = () => true
       const height = (target as HTMLElement).offsetHeight
       if (height !== lastHeight) {
         observation.observed.set(target, height)
-        entries.push({ target, borderBoxSize: [] } as unknown as ResizeObserverEntry)
+        const contentRect = new DOMRect(0, 0, (target as HTMLElement).clientWidth, height)
+        entries.push({ target, borderBoxSize: [], contentRect } as unknown as ResizeObserverEntry)
       }
     }
     if (entries.length > 0) {
