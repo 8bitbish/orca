@@ -38,5 +38,6 @@ export function isHarnessTurnOpenerMessage(message: NativeChatMessage): boolean 
 }
 
 export function stripNoiseMessages(messages: readonly NativeChatMessage[]): NativeChatMessage[] {
-  return messages.filter((message) => !isNoiseMessage(message))
+  // Keep restart sends as turn boundaries through folding. Only their status draws.
+  return messages.filter((message) => !message.restartContinuation && !isNoiseMessage(message))
 }

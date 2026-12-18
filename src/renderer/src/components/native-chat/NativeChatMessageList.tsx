@@ -129,9 +129,7 @@ export function NativeChatMessageList({
   const { turnRows, turns, turnKeys, structureMessages, liveTurnKey } = shown
   const { messages: rows, loadedMessageIds, taskListPredecessors, thoughtTiming } = shown
   const latestTurnKey = turnKeys.findLast((key) => key !== undefined)
-  const showTurnDiffs = useAppStoreKey('settings', (settings) =>
-    nativeChatShowsTurnDiffSummary(settings)
-  )
+  const showTurnDiffs = useAppStoreKey('settings', nativeChatShowsTurnDiffSummary)
   const turnDiffs = useNativeChatTurnDiffs(showTurnDiffs && !turnBot ? turns : null, rowsInOrder)
   const openedPullRequests = useNativeChatTurnOpenedPullRequests(turns, rowsInOrder)
   // The clock starts once the host has the opening message.
@@ -246,7 +244,7 @@ export function NativeChatMessageList({
   const olderHistory = useNativeChatOlderHistoryAutoload({
     scrollRef,
     contentRef,
-    historyKey: `${session.agent}:${session.sessionId ?? ''}:${session.olderHistoryGeneration}`,
+    historyKey: `${transcriptKey}:${session.olderHistoryGeneration}`,
     isVisible,
     hasMore: showOlderHistory,
     autoLoad: historyRetention.autoLoadHistory,
@@ -276,6 +274,7 @@ export function NativeChatMessageList({
     session,
     isVisible,
     loadEarlier: olderHistory.loadEarlier,
+    offerManualPaging: olderHistory.offerManualPaging,
     holdHistory: historyRetention.leaveEnd,
     releaseHistory: historyRetention.returnToEnd,
     scrollRef,
