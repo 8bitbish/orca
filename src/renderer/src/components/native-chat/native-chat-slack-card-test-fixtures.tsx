@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { render, type RenderResult } from '@testing-library/react'
 import { expect, vi } from 'vitest'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { NativeChatCodeBlock } from './markdown/code/NativeChatCodeBlock'
@@ -82,7 +82,7 @@ export function renderSlackFence(
   source: string,
   channel: NativeChatProjectReplyChannel | null,
   scope: NativeChatFencePreviewScope = REPLY_SCOPE
-) {
+): RenderResult {
   return render(
     <NativeChatFencePreviewContext.Provider value={scope}>
       <NativeChatProjectReplyContext.Provider value={channel}>
