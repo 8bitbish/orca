@@ -1,11 +1,20 @@
 import {
-  detectTerminalComposerDraft,
-  type TerminalComposerDraft
+  detectTerminalComposerPrompt,
+  type TerminalComposerDraft,
+  type TerminalComposerPrompt
 } from '../../../shared/terminal/input/terminal-composer-draft'
 import type { HeadlessEmulator } from './headless-emulator'
 import type { HeadlessTerminalRow } from './headless-terminal-rows'
 import type { RuntimeTerminalRowMetadata } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { TerminalGridReadOptions } from '../../../shared/terminal/viewport/terminal-line-applied-columns'
+
+// Why local: importing orca-runtime-core would pull the main process into the CLI's type graph.
+type ComposerProjectionFields = { draft?: string; suggestion?: string }
+
+type ProjectedTerminalRows = ComposerProjectionFields & {
+  lines: string[]
+  tailRows: RuntimeTerminalRowMetadata[]
+}
 
 type TerminalProjectionEmulator = Pick<
   HeadlessEmulator,
@@ -46,11 +55,30 @@ export function projectTerminalRows(
   }
 }
 
+/** The prompt box the projection masks out of the screen: typed or holding a dim suggestion.
+ *  A stock placeholder stays in place, as it always has. */
+function maskedComposerPrompt(
+  emulator: TerminalProjectionEmulator,
+  options?: TerminalGridReadOptions
+): TerminalComposerPrompt | null {
+  const prompt = detectTerminalComposerPrompt(emulator.getCursorLineContext(undefined, options))
+  return prompt && !prompt.stockPlaceholder ? prompt : null
+}
+
+/** `draft` is only what was typed; a dim suggestion Claude paints into an empty prompt is
+ *  reported as `suggestion`, and neither one reaches `lines`. */
+function composerFields(prompt: TerminalComposerPrompt | null): ComposerProjectionFields {
+  if (!prompt) {
+    return {}
+  }
+  return prompt.placeholder ? { suggestion: prompt.suggestion } : { draft: prompt.text }
+}
+
 export function projectTerminalTailLines(
   emulator: TerminalProjectionEmulator,
   limit: number
-): { lines: string[]; tailRows: RuntimeTerminalRowMetadata[]; draft?: string } {
-  const draft = detectTerminalComposerDraft(emulator.getCursorLineContext())
+): ProjectedTerminalRows {
+  const draft = maskedComposerPrompt(emulator)
   const range = draft ? emulator.getVisibleBufferRange() : null
   const visibleCount =
     range && range.endExclusive === range.totalLength ? range.endExclusive - range.start : 0
@@ -61,26 +89,22 @@ export function projectTerminalTailLines(
   }
   return {
     ...projectTerminalRows(tail, limit),
-    ...(draft ? { draft: draft.text } : {})
+    ...composerFields(draft)
   }
 }
 
 export function projectTerminalVisibleLines(
   emulator: TerminalProjectionEmulator,
   options?: TerminalGridReadOptions
-): {
-  lines: string[]
-  tailRows: RuntimeTerminalRowMetadata[]
-  draft?: string
-} {
+): ProjectedTerminalRows {
   const visible = emulator.getVisibleRows(options)
-  const draft = detectTerminalComposerDraft(emulator.getCursorLineContext(undefined, options))
+  const draft = maskedComposerPrompt(emulator, options)
   if (draft) {
     blankComposerRows(visible, draft)
   }
   return {
     ...projectTerminalRows(visible),
-    ...(draft ? { draft: draft.text } : {})
+    ...composerFields(draft)
   }
 }
 
