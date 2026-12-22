@@ -284,7 +284,6 @@ export function NativeChatMessageList({
     readerAtEnd,
     scrollToBottom
   })
-  const railRef = useRef<HTMLDivElement | null>(null)
   const onReaderScroll = useCallback(() => {
     navigation.beginNavigation()
     transcriptScroll.recordReaderScroll()
@@ -344,10 +343,7 @@ export function NativeChatMessageList({
                   <NativeChatMessageRail
                     key={session.transcriptIdentity ?? session.sessionId}
                     rail={rail}
-                    railRef={railRef}
-                    scrollRef={scrollRef}
                     onSelect={navigation.selectRailItem}
-                    onReaderScroll={readerInput.railWheel}
                     pendingId={navigation.pendingRailId}
                     listEnabled={isVisible}
                   />

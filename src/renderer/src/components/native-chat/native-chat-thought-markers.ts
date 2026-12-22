@@ -9,6 +9,7 @@ import { nativeChatRowRendersContent } from '../../../../shared/native-chat/tran
 import { isNativeChatThoughtMarker } from '../../../../shared/native-chat-thought-marker'
 import { isNativeChatOrcaCard } from '../../../../shared/native-chat/native-chat-orca-card'
 import { formatNativeChatDuration } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import type { CopyTranslate } from '../../../../shared/i18n/english-translate'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 
 export type NativeChatThoughtTiming = {
@@ -73,13 +74,14 @@ export function nativeChatThoughtTiming(
 export function nativeChatReasoningHeadlineWithFallback(
   headline: NativeChatReasoningHeadline,
   fallbackSeconds: number | null | undefined,
-  isMarker: boolean
+  isMarker: boolean,
+  t?: CopyTranslate
 ): NativeChatReasoningHeadline {
   if (headline.kind === 'thoughtFor') {
     return headline
   }
   if (fallbackSeconds !== null && fallbackSeconds !== undefined) {
-    return { kind: 'thoughtFor', duration: formatNativeChatDuration(fallbackSeconds) }
+    return { kind: 'thoughtFor', duration: formatNativeChatDuration(fallbackSeconds, t) }
   }
   return isMarker ? { kind: 'thought' } : headline
 }
