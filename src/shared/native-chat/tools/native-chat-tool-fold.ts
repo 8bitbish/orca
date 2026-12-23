@@ -7,6 +7,7 @@ import {
   type NativeChatBlock,
   type NativeChatMessage
 } from '../native-chat-types'
+import { isAskWrittenInProse } from '../input/questions/native-chat-ask-row'
 import { isKnownHarnessInjectedUserTurnText } from '../../agent-session/journal/harness-injected-user-turns'
 import {
   isHarnessTurnOpenerMessage,
@@ -201,5 +202,8 @@ export function splitNativeChatBlocks(blocks: readonly NativeChatBlock[]): {
       }
     }
   }
-  return { prose, tools }
+  return {
+    prose,
+    tools: tools.filter((block) => !isAskWrittenInProse(block, blocks))
+  }
 }

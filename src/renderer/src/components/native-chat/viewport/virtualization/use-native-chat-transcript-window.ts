@@ -173,12 +173,11 @@ export function useNativeChatTranscriptWindow({
     endAlign
   })
 
-  // Compensate rows above the reader, excluding visible/first jump-target measurements and unseen
-  // scroll writes. Scroll direction is ignored: a row above settling late while the reader scrolls
-  // up would otherwise shift the whole view toward the end.
+  // Compensate any resize of a row entirely above the reader, in either scroll direction, except unseen scroll writes and a jump target's first measurement; preserve landed jumps.
   virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, _delta, instance) => {
     const offset = instance.scrollOffset ?? 0
-    if (hasUnseenScrollWrite(offset, scrollRef.current)) {
+    // Private in virtual-core 3.20; a held correction is the virtualizer's own, not an unseen write.
+    if (hasUnseenScrollWrite(offset, scrollRef.current, instance['_holdOffset'])) {
       return false
     }
     if (pinsEndGrowth(item.index, instance.measurementsCache)) {

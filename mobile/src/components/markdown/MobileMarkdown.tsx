@@ -25,6 +25,7 @@ import { MarkdownLinkHandlerContext } from './links/markdown-link-handler'
 import { useMobileMarkdownTree } from './parsing/use-mobile-markdown-tree'
 import { useMarkdownTextSetup } from '../use-markdown-text-setup'
 import { MobileMarkdownRenderersContext } from '../mobile-markdown-renderers'
+import { useMobileMarkdownWordFade } from './parsing/mobile-markdown-word-fade'
 import { MobileMarkdownSlackPeopleContext } from './parsing/mobile-markdown-mentions'
 import {
   MobileMarkdownLinksContext,
@@ -69,6 +70,8 @@ type Props = {
   growing?: boolean
   /** The text may end mid-path: chat file links show only answers already known. */
   streaming?: boolean
+  /** A streaming reply: on the page, words fade in as they arrive. */
+  fadeWords?: boolean
   /** Chat's math delimiters, `\(…\)` and `\[…\]` as well as `$`, as desktop chat reads them.
    *  GitHub text (PRs, Tasks, files) leaves them off, so `\[Bug\]` stays a bracket. */
   chatMath?: boolean
@@ -117,6 +120,7 @@ function MobileMarkdownContent({
   documentImages = false,
   growing = false,
   streaming = false,
+  fadeWords = false,
   chatMath = false,
   tone: toneName = 'default',
   slackMentions = false
@@ -151,6 +155,7 @@ function MobileMarkdownContent({
     },
     documentImages
   )
+  const fade = useMobileMarkdownWordFade(root, growing, fadeWords)
   if (!text) {
     return fallback ? (
       <MarkdownText selectable={rangeSelectable} style={styles.paragraph}>
@@ -163,6 +168,7 @@ function MobileMarkdownContent({
   const ctx: MarkdownBlockContext = {
     growing,
     chatMath,
+    fade,
     onOpenFile,
     onOpenItem: links?.openItem ?? undefined,
     onOpenLink,

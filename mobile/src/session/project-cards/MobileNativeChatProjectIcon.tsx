@@ -2,8 +2,8 @@ import { Text, View } from 'react-native'
 import { MobileRepoIcon } from '../../components/icons/MobileRepoIcon'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
-import { repoColor } from '../../tasks/repositories/mobile-tasks-repository-presentation'
 import type { MobileNativeChatProjectRepo } from './mobile-native-chat-project'
+import { projectColor } from './mobile-native-chat-project-color'
 
 /** The reply's own `icon`, then the repo icon the host screen shows, then a monogram. */
 export function MobileNativeChatProjectIcon({
@@ -37,7 +37,7 @@ export function MobileNativeChatProjectIcon({
   }
   const letter = Array.from(repo.displayName.trim()).find((char) => /[\p{L}\p{N}]/u.test(char))
   return (
-    <View style={[styles.box, box, { backgroundColor: repoColor(repo.displayName) }]}>
+    <View style={[styles.box, box, { backgroundColor: projectColor(repo.displayName) }]}>
       <Text style={[styles.monogram, { fontSize: size * 0.55 }]}>
         {letter ? letter.toLocaleUpperCase() : '?'}
       </Text>
