@@ -1,17 +1,23 @@
 import {
+  detectTerminalComposerDraft,
   detectTerminalComposerPrompt,
-  type TerminalComposerDraft,
-  type TerminalComposerPrompt
+  readTerminalComposerTypedText,
+  type TerminalComposerDraft
 } from '../../../shared/terminal/input/terminal-composer-draft'
 import type { HeadlessEmulator } from './headless-emulator'
 import type { HeadlessTerminalRow } from './headless-terminal-rows'
-import type { RuntimeTerminalRowMetadata } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type {
+  RuntimeTerminalProjection,
+  RuntimeTerminalRowMetadata
+} from '../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { RuntimeTerminalComposerRead } from '../../../shared/runtime-terminal-composer-read'
 import type { TerminalGridReadOptions } from '../../../shared/terminal/viewport/terminal-line-applied-columns'
 
-// Why local: importing orca-runtime-core would pull the main process into the CLI's type graph.
-type ComposerProjectionFields = { draft?: string; suggestion?: string }
+// Why: U+2800 (braille blank) paints nothing but is not whitespace, so statusLines use it for spacer
+// rows that a terminal would otherwise collapse; String.raw keeps the orcad bundle ASCII.
+const PAINTS_NOTHING_RE = new RegExp(String.raw`^[\s\u2800]*$`)
 
-type ProjectedTerminalRows = ComposerProjectionFields & {
+type ProjectedTerminalRows = RuntimeTerminalComposerRead & {
   lines: string[]
   tailRows: RuntimeTerminalRowMetadata[]
 }
@@ -20,6 +26,29 @@ type TerminalProjectionEmulator = Pick<
   HeadlessEmulator,
   'getBufferTailRows' | 'getVisibleRows' | 'getVisibleBufferRange' | 'getCursorLineContext'
 >
+
+/** What the projection masks out of the screen, and how a read reports it. A dim suggestion is the
+ *  agent's, so it is a `suggestion`, never a draft; a stock placeholder stays on screen. */
+function projectComposer(
+  emulator: TerminalProjectionEmulator,
+  options?: TerminalGridReadOptions
+): {
+  region: TerminalComposerDraft | null
+  read: RuntimeTerminalComposerRead
+  composerDraft?: string
+} {
+  const context = emulator.getCursorLineContext(undefined, options)
+  const region = detectTerminalComposerDraft(context)
+  if (region) {
+    // Null means the typed text could not be verified, so report it as painted; '' means none was typed.
+    const typed = readTerminalComposerTypedText(context) ?? region.text
+    return { region, read: typed ? { draft: typed } : {}, composerDraft: region.text }
+  }
+  const prompt = detectTerminalComposerPrompt(context)
+  return prompt?.suggestion
+    ? { region: prompt, read: { suggestion: prompt.suggestion } }
+    : { region: null, read: {} }
+}
 
 export function projectTerminalRows(
   rows: HeadlessTerminalRow[],
@@ -32,7 +61,7 @@ export function projectTerminalRows(
   let previous = -2
   rows.forEach((row, index) => {
     const text = row.text && row.text.trimEnd()
-    if (!text) {
+    if (!text || PAINTS_NOTHING_RE.test(text)) {
       return
     }
     projected.push({
@@ -55,56 +84,38 @@ export function projectTerminalRows(
   }
 }
 
-/** The prompt box the projection masks out of the screen: typed or holding a dim suggestion.
- *  A stock placeholder stays in place, as it always has. */
-function maskedComposerPrompt(
-  emulator: TerminalProjectionEmulator,
-  options?: TerminalGridReadOptions
-): TerminalComposerPrompt | null {
-  const prompt = detectTerminalComposerPrompt(emulator.getCursorLineContext(undefined, options))
-  return prompt && !prompt.stockPlaceholder ? prompt : null
-}
-
-/** `draft` is only what was typed; a dim suggestion Claude paints into an empty prompt is
- *  reported as `suggestion`, and neither one reaches `lines`. */
-function composerFields(prompt: TerminalComposerPrompt | null): ComposerProjectionFields {
-  if (!prompt) {
-    return {}
-  }
-  return prompt.placeholder ? { suggestion: prompt.suggestion } : { draft: prompt.text }
-}
-
 export function projectTerminalTailLines(
   emulator: TerminalProjectionEmulator,
   limit: number
 ): ProjectedTerminalRows {
-  const draft = maskedComposerPrompt(emulator)
-  const range = draft ? emulator.getVisibleBufferRange() : null
+  const { region, read } = projectComposer(emulator)
+  const range = region ? emulator.getVisibleBufferRange() : null
   const visibleCount =
     range && range.endExclusive === range.totalLength ? range.endExclusive - range.start : 0
   // At the bottom the viewport is already the tail's suffix. Include it all before filtering blanks.
   const tail = emulator.getBufferTailRows(limit >= visibleCount ? limit : visibleCount)
-  if (draft && visibleCount > 0) {
-    blankComposerRows(tail, draft, tail.length - visibleCount)
+  if (region && visibleCount > 0) {
+    blankComposerRows(tail, region, tail.length - visibleCount)
   }
   return {
     ...projectTerminalRows(tail, limit),
-    ...composerFields(draft)
+    ...read
   }
 }
 
 export function projectTerminalVisibleLines(
   emulator: TerminalProjectionEmulator,
   options?: TerminalGridReadOptions
-): ProjectedTerminalRows {
+): ProjectedTerminalRows & { composerDraft?: string } {
   const visible = emulator.getVisibleRows(options)
-  const draft = maskedComposerPrompt(emulator, options)
-  if (draft) {
-    blankComposerRows(visible, draft)
+  const { region, read, composerDraft } = projectComposer(emulator, options)
+  if (region) {
+    blankComposerRows(visible, region)
   }
   return {
     ...projectTerminalRows(visible),
-    ...composerFields(draft)
+    ...read,
+    ...(composerDraft === undefined ? {} : { composerDraft })
   }
 }
 
@@ -120,6 +131,13 @@ function blankComposerRows(
   for (let row = draft.promptRow + 1; row <= draft.endRow; row += 1) {
     rows[start + row] = { text: '', metadata: { wrapped: false, trailingSpaces: 0 } }
   }
+}
+
+/** The composer text a projection blanked. Older daemons send it as `draft`. */
+export function projectedComposerDraft(
+  screen: Pick<RuntimeTerminalProjection, 'draft' | 'composerDraft'>
+): string | undefined {
+  return screen.composerDraft ?? screen.draft
 }
 
 const PROJECTED_PROMPT_GLYPHS: ReadonlySet<string> = new Set(['❯', '›', '»'])

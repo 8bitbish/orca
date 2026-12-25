@@ -219,6 +219,8 @@ export type RuntimeTerminalRowMetadata = {
 export type RuntimeTerminalProjection = RuntimeTerminalComposerRead & {
   lines: string[]
   tailRows?: RuntimeTerminalRowMetadata[]
+  /** The composer as painted, for internal held-prompt checks; a dim suggestion is left out. */
+  composerDraft?: string
 }
 
 export type RuntimeTerminalRead = RuntimeTerminalComposerRead & {

@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { NativeChatCopyButton } from './messages/actions/NativeChatCopyButton'
+import { useNativeChatFindInDrawnSource } from './viewport/find/NativeChatFindDrawnSource'
 
 /**
  * A ```widget fence, framed the way Claude.ai frames its inline visuals: a quiet
@@ -19,6 +20,8 @@ export function NativeChatWidgetCard({
   children: React.ReactNode
 }): React.JSX.Element {
   const [showSource, setShowSource] = useState(false)
+  // Find counts the source, so a match in it shows the source under the drawing.
+  const foundInSource = useNativeChatFindInDrawnSource(showSource ? null : source)
   const sourceId = useId()
   return (
     <figure data-native-chat-diagram="widget" className="my-3 min-w-0 max-w-full">
@@ -46,7 +49,7 @@ export function NativeChatWidgetCard({
           label={translate('components.native-chat.diagram.copyWidget', 'Copy widget source')}
         />
       </div>
-      {showSource ? (
+      {showSource || foundInSource ? (
         <pre
           id={sourceId}
           className="scrollbar-sleek mb-2 mt-0 max-h-80 max-w-full overflow-x-auto rounded-md bg-accent p-3 font-mono text-chat-code"

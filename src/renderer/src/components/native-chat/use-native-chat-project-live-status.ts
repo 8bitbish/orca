@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useNow } from '@/lib/window-activity/use-now'
 import { translate } from '@/i18n/i18n'
 import { formatCompactDuration } from '../../../../shared/agent-status/presentation/agent-row-decay-state'
@@ -70,8 +70,9 @@ export function useNativeChatProjectLiveStatus(
   const sshTargetId = target
     ? getSshTargetIdForExecutionHost(getRepoExecutionHostId(target.repo))
     : null
-  const hostReachable = useAppStore((s) =>
-    sshTargetId === null ? true : s.sshConnectionStates.get(sshTargetId)?.status === 'connected'
+  const hostReachable = useAppStoreKey(
+    'sshConnectionStates',
+    (states) => sshTargetId === null || states.get(sshTargetId)?.status === 'connected'
   )
   const now = useNow(CLOCK_MS, target !== null)
 
@@ -95,7 +96,7 @@ export function useNativeChatProjectLiveStatus(
       }
     }
     const row = top?.agents[0]
-    const text = row ? getCompactAgentSecondary(row, now).trim() : ''
+    const text = row ? getCompactAgentSecondary(row, now, true).trim() : ''
     return {
       status,
       liveLine: row && text ? { text, time: liveLineTime(row, status, now) } : null

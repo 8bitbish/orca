@@ -1,5 +1,6 @@
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import { sliceAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-text-slice'
 import { resolveNativeChatTranscriptAgent } from '../../../../../shared/native-chat/native-chat-agent-support'
 import type { OrchestrationWorkerReadFallbackReason } from '../../../../../shared/orchestration/workers/orchestration-worker-output'
 import { resolveSessionFilePath } from '../../../../native-chat/session-file-resolver'
@@ -7,10 +8,14 @@ import {
   nativeChatLineDecoderForAgent,
   type NativeChatLineDecoder
 } from '../../../../native-chat/transcript-tail-reader'
+import { nativeChatDecodedMessages } from '../../../../native-chat/transcript-decoding/transcript-decoded-line'
 import { isNativeChatThoughtMarker } from '../../../../../shared/native-chat-thought-marker'
 import { decodeClaudeTranscriptLine } from '../../../../native-chat/transcript-decoding/transcript-line-decoders-claude'
 import { decodeOmpTranscriptLine } from '../../../../native-chat/transcript-decoding/transcript-line-decoders-omp'
 import {
+  MAX_WORKER_TRANSCRIPT_BLOCK_CHARS,
+  MAX_WORKER_TRANSCRIPT_RESPONSE_BYTES,
+  WIRE_SIZE_CLIPPED_WARNING,
   boundWorkerTranscriptMessages,
   boundWorkerTranscriptNewest,
   clampWorkerTranscriptLimit
@@ -75,10 +80,10 @@ export async function readWorkerTranscript(args: {
         ? decodeOmpTranscriptLine
         : nativeChatLineDecoderForAgent(args.agent)
   const decode: NativeChatLineDecoder | null = agentDecode
-    ? (line, fallbackId) => {
-        const message = agentDecode(line, fallbackId)
-        return message && isNativeChatThoughtMarker(message) ? null : message
-      }
+    ? (line, fallbackId) =>
+        nativeChatDecodedMessages(agentDecode(line, fallbackId)).filter(
+          (message) => !isNativeChatThoughtMarker(message)
+        )
     : null
   if (!decode) {
     return { ok: false, reason: 'provider_unsupported', warnings: [] }
@@ -103,6 +108,66 @@ export async function readWorkerTranscript(args: {
   return args.offset === undefined && args.expectedSourceFingerprint === undefined
     ? readInitialWorkerTranscriptReusing(resolvedPath, [limit, decode], read)
     : read()
+}
+
+function serializedTranscriptBytes(messages: readonly NativeChatMessage[]): number {
+  return messages.reduce(
+    (sum, message) => sum + Buffer.byteLength(JSON.stringify(message), 'utf8') + 1,
+    2
+  )
+}
+
+function clipMessageContent(message: NativeChatMessage, maxChars: number): NativeChatMessage {
+  let clipped = false
+  const blocks = message.blocks.map((block) => {
+    if (block.type === 'text' && block.text.length > maxChars) {
+      clipped = true
+      return { ...block, text: `${sliceAtCodeUnitLimit(block.text, maxChars)}… (truncated)` }
+    }
+    if (block.type === 'tool-result' && block.output.length > maxChars) {
+      clipped = true
+      return { ...block, output: `${sliceAtCodeUnitLimit(block.output, maxChars)}… (truncated)` }
+    }
+    return block
+  })
+  return clipped ? { ...message, blocks } : message
+}
+
+/** A forward page is whole-line aligned; if a single leading frame exceeds the response budget,
+ *  bound each child on its own so the cursor never advances past children the response omits. */
+function expandOversizedLeadingGroup(
+  messages: readonly NativeChatMessage[],
+  bounded: ReturnType<typeof boundWorkerTranscriptMessages>,
+  filePath: string
+): ReturnType<typeof boundWorkerTranscriptMessages> {
+  const kept = [...bounded.messages]
+  const warnings = new Set(bounded.warnings)
+  for (const message of messages.slice(bounded.messages.length)) {
+    const single = boundWorkerTranscriptMessages([message], filePath)
+    kept.push(...single.messages)
+    for (const warning of single.warnings) {
+      warnings.add(warning)
+    }
+  }
+  if (serializedTranscriptBytes(kept) <= MAX_WORKER_TRANSCRIPT_RESPONSE_BYTES) {
+    return { messages: kept, limited: true, warnings: [...warnings] }
+  }
+  // The whole frame must ship at once, so trim children's content to fit the shared wire budget.
+  warnings.add(WIRE_SIZE_CLIPPED_WARNING)
+  let low = 0
+  let high = MAX_WORKER_TRANSCRIPT_BLOCK_CHARS
+  let fitted: NativeChatMessage[] | undefined
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2)
+    const attempt = kept.map((message) => clipMessageContent(message, mid))
+    if (serializedTranscriptBytes(attempt) <= MAX_WORKER_TRANSCRIPT_RESPONSE_BYTES) {
+      fitted = attempt
+      low = mid + 1
+    } else {
+      high = mid - 1
+    }
+  }
+  return { messages: fitted ?? kept, limited: true, warnings: [...warnings] }
 }
 
 async function readResolvedWorkerTranscript(
@@ -143,10 +208,18 @@ async function readResolvedWorkerTranscript(
     ) {
       return { ok: false, reason: 'source_changed', warnings: [] }
     }
-    const bounded =
+    const forwardBoundCandidate =
       args.offset === undefined
+        ? undefined
+        : forwardBound && forwardBound.messages.length === page.messages.length
+          ? forwardBound
+          : boundWorkerTranscriptMessages(page.messages, filePath)
+    const bounded =
+      forwardBoundCandidate === undefined
         ? boundWorkerTranscriptNewest(page.messages, filePath)
-        : (forwardBound ?? boundWorkerTranscriptMessages(page.messages, filePath))
+        : forwardBoundCandidate.messages.length >= page.messages.length
+          ? forwardBoundCandidate
+          : expandOversizedLeadingGroup(page.messages, forwardBoundCandidate, filePath)
     // A newest-first bound drops the page's oldest messages, which shifts the reply's index.
     const dropped = page.messages.length - bounded.messages.length
     const replyIndex = (page.turn?.replyIndex ?? -1) - dropped

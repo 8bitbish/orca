@@ -58,6 +58,8 @@ type Props = {
   markupPreviews?: boolean
   // False disables text selection in this block (Android transcript drags would otherwise start a selection).
   selectable?: boolean
+  /** Leaves bare file paths and code spans plain; only links the author wrote call `onOpenFile`. */
+  authoredFileLinksOnly?: boolean
   // Enable ::orca-visual directives only in assistant native-chat prose; keep callback identity stable for memoization.
   renderImage?: MarkdownImageRender
   /** A file's own images: HTML images of any source, linked images and rows of them draw as the
@@ -84,7 +86,7 @@ type Props = {
 /** Opt-in auto-loading for GitHub PR/issue text surfaces. */
 function renderRemoteImage(href: string, alt: string, width?: number): ReactNode {
   return /^https:\/\//i.test(href) ? (
-    <MobileMarkdownRemoteImage uri={href} alt={alt} width={width} />
+    <MobileMarkdownRemoteImage key={href} uri={href} alt={alt} width={width} />
   ) : null
 }
 
@@ -114,6 +116,7 @@ function MobileMarkdownContent({
   fontFamily,
   onOpenFile,
   markupPreviews = false,
+  authoredFileLinksOnly = false,
   renderVisual,
   renderImage,
   autoLoadRemoteImages = false,
@@ -172,7 +175,7 @@ function MobileMarkdownContent({
     onOpenFile,
     onOpenItem: links?.openItem ?? undefined,
     onOpenLink,
-    filePathsLinkedInTree: fileLinkExists !== undefined,
+    filePathsLinkedInTree: authoredFileLinksOnly || fileLinkExists !== undefined,
     tone,
     styles,
     colors,

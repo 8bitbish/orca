@@ -3,6 +3,7 @@ import { Code2, Workflow } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { NativeChatCopyButton } from './messages/actions/NativeChatCopyButton'
+import { useNativeChatFindInDrawnSource } from './viewport/find/NativeChatFindDrawnSource'
 
 /**
  * The frame a rendered fence sits in: the same header strip as a code block, so
@@ -22,6 +23,8 @@ export function NativeChatDiagramCard({
   children: React.ReactNode
 }): React.JSX.Element {
   const [showSource, setShowSource] = useState(false)
+  // Find counts the source, so a match in it shows the source under the drawing.
+  const foundInSource = useNativeChatFindInDrawnSource(showSource ? null : source)
   return (
     <figure
       data-native-chat-diagram={kind}
@@ -49,13 +52,12 @@ export function NativeChatDiagramCard({
           />
         </div>
       </div>
-      {showSource ? (
+      {showSource ? null : children}
+      {showSource || foundInSource ? (
         <pre className="scrollbar-sleek m-0 max-h-80 max-w-full overflow-x-auto bg-accent p-3 font-mono text-chat-code">
           <code>{source}</code>
         </pre>
-      ) : (
-        children
-      )}
+      ) : null}
     </figure>
   )
 }
