@@ -9,7 +9,7 @@ import { useWorktreeActivityStatus } from '@/components/sidebar/workspace-card/a
 import { useWorktreeAgentRows } from '@/components/sidebar/workspace-card/activity/useWorktreeAgentRows'
 import { buildSummaryAgentGroups } from '@/components/sidebar/workspace-card/activity/worktree-card-agent-summary'
 import { getCompactAgentSecondary } from '@/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row'
-import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import {
   getRepoExecutionHostId,
   getSshTargetIdForExecutionHost

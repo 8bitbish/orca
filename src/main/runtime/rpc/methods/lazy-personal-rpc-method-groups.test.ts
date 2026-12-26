@@ -6,8 +6,7 @@ import { NATIVE_CHAT_PROOF_MEDIA_METHODS } from './native-chat/native-chat-proof
 import { NATIVE_CHAT_SLACK_METHODS } from './native-chat/native-chat-slack'
 import { TERMINAL_MESSAGE_QUEUE_METHODS } from './terminal/terminal-message-queue'
 
-// The served registry is EAGER_RPC_METHODS + the lazy groups (runtime-rpc-state.ts), never
-// ALL_RPC_METHODS. A personal method that no group loads answers method_not_found: on
+// The served registry is EAGER_RPC_METHODS + the lazy groups. A personal method that no group loads answers method_not_found: on
 // 1.4.287–1.4.304 Companion got that for every proof image (nativeChat.proofMediaInfo).
 const PERSONAL_METHOD_NAMES = eraseRpcMethods([
   ...NATIVE_CHAT_PROOF_MEDIA_METHODS,

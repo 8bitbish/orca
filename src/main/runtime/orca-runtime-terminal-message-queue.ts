@@ -9,6 +9,7 @@ import {
   deliverQueuedMessage,
   QUEUE_INTERRUPT_KEY
 } from '../terminal-message-queue/terminal-message-queue-delivery'
+import { isSshOwnedPtyId } from './session-lifecycle/projection/runtime-owned-pty-id'
 import { sendAgentTurn } from './orchestration/turn-delivery/send-agent-turn'
 import { messageQueueStatusSourceFromHookServer } from '../terminal-message-queue/terminal-message-queue-status-source'
 import { watchTranscriptForInterrupts } from '../terminal-message-queue/terminal-message-queue-transcript-watch'
@@ -71,7 +72,7 @@ export abstract class OrcaRuntimeWithTerminalMessageQueue extends OrcaRuntimeWit
     if (!staleIncarnation) {
       // Why: an SSH exit the host did not confirm is a lost view of the PTY, not its death.
       const unconfirmedSsh =
-        this.isSshOwnedPtyId(ptyId) && exitCode < 0 && options?.hostExitConfirmed !== true
+        isSshOwnedPtyId(ptyId) && exitCode < 0 && options?.hostExitConfirmed !== true
       this.terminalMessageQueue.onPtyExit(ptyId, unconfirmedSsh ? 'unverifiable' : 'exited')
     }
     return super.onPtyExit(...args)

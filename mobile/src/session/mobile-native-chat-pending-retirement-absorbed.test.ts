@@ -35,8 +35,9 @@ describe('retireLandedMobileNativeChatPending on a prompt absorbed mid-turn', ()
   }
 
   it.each(sends)('retires the echo: $text', (send) => {
-    expect(retireLandedMobileNativeChatPending(published, [echoOf(send)], NO_IMAGE_ECHOES)).toEqual(
-      []
+    const queued = { chat: [echoOf(send)] }
+    expect(retireLandedMobileNativeChatPending(published, queued, 'chat', NO_IMAGE_ECHOES)).toEqual(
+      {}
     )
   })
 
@@ -44,9 +45,9 @@ describe('retireLandedMobileNativeChatPending on a prompt absorbed mid-turn', ()
     const withoutAbsorbed = published.filter(
       (message) => !sends.some((send) => send.id === message.id)
     )
-    const echo = echoOf(sends[0]!)
-    expect(retireLandedMobileNativeChatPending(withoutAbsorbed, [echo], NO_IMAGE_ECHOES)).toEqual([
-      echo
-    ])
+    const queued = { chat: [echoOf(sends[0]!)] }
+    expect(
+      retireLandedMobileNativeChatPending(withoutAbsorbed, queued, 'chat', NO_IMAGE_ECHOES)
+    ).toEqual(queued)
   })
 })

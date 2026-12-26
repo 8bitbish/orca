@@ -11,6 +11,7 @@ import {
 } from '../../../../../shared/native-chat-slack-names-contract'
 import { buildNativeChatSlackLinks } from '../../../../../shared/native-chat-slack-links'
 import { parseNativeChatLinkPreviewResult } from '../../../../../shared/native-chat-link-preview-contract'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   parseRuntimeNativeChatReadSessionResult,
   parseRuntimeNativeChatTurnLifecycle
@@ -194,7 +195,7 @@ export function createWebNativeChatApi(): NativeChatApi {
               type: 'snapshot',
               messages: [],
               hasMore: false,
-              error: err instanceof Error ? err.message : String(err)
+              error: errorMessage(err)
             })
           }
         })

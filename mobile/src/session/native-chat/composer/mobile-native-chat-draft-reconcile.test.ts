@@ -6,7 +6,17 @@ import {
   type PendingImagePreviewEcho,
   type UnconfirmedSend
 } from './drafts/mobile-native-chat-draft-reconcile'
-import { normalizeNativeChatUserText as normalizeReconcileText } from '../../../../../src/shared/native-chat/transcript/images/native-chat-image-transcript-markers'
+import {
+  normalizeImageTranscriptMessages,
+  normalizeNativeChatUserText as normalizeReconcileText
+} from '../../../../../src/shared/native-chat/transcript/images/native-chat-image-transcript-markers'
+import { matchNativeChatPendingSends } from '../../../../../src/shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
+
+function landedImagePreviews(messages: NativeChatMessage[], entries: PendingImagePreviewEcho[]) {
+  const echoRows = normalizeImageTranscriptMessages(messages)
+  const matches = matchNativeChatPendingSends(entries, echoRows)
+  return findLandedImagePreviewEchoes({ messages, echoRows, pending: entries, matches })
+}
 
 function userText(id: string, text: string): NativeChatMessage {
   return {
@@ -35,13 +45,13 @@ describe('mobile native chat image preview reconciliation', () => {
     ]
     const preview = { ...pending('pending', ['file:///a.jpg']), text: 'look at this' }
 
-    expect(findLandedImagePreviewEchoes(messages, [preview])).toEqual([
+    expect(landedImagePreviews(messages, [preview])).toEqual([
       { pendingId: 'pending', messageId: 'prompt', images: ['file:///a.jpg'] }
     ])
   })
 
   it('keeps separate adjacent image-only sends independently reconcilable', () => {
-    const landed = findLandedImagePreviewEchoes(
+    const landed = landedImagePreviews(
       [
         userText('source-a', '[Image: source: /tmp/a.png]'),
         userText('source-b', '[Image: source: /tmp/b.png]')
@@ -60,13 +70,10 @@ describe('mobile native chat image preview reconciliation', () => {
     const sourceA = userText('source-a', '[Image: source: /tmp/a.png]')
     const sourceB = userText('source-b', '[Image: source: /tmp/b.png]')
 
-    expect(findLandedImagePreviewEchoes([sourceA], [entry])).toEqual([])
-    expect(findLandedImagePreviewEchoes([sourceA, sourceB], [entry])).toEqual([])
+    expect(landedImagePreviews([sourceA], [entry])).toEqual([])
+    expect(landedImagePreviews([sourceA, sourceB], [entry])).toEqual([])
     expect(
-      findLandedImagePreviewEchoes(
-        [sourceA, sourceB, userText('prompt', '[Image #1] [Image #2]')],
-        [entry]
-      )
+      landedImagePreviews([sourceA, sourceB, userText('prompt', '[Image #1] [Image #2]')], [entry])
     ).toEqual([
       {
         pendingId: 'pending',
@@ -89,7 +96,7 @@ describe('mobile native chat image preview reconciliation', () => {
       afterMessageId: 'old-source'
     }
 
-    expect(findLandedImagePreviewEchoes(messages, [preview])).toEqual([
+    expect(landedImagePreviews(messages, [preview])).toEqual([
       { pendingId: 'pending', messageId: 'new-prompt', images: ['file:///new.jpg'] }
     ])
   })

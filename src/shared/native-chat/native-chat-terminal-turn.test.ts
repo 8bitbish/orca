@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { NativeChatMessage } from './native-chat-types'
-import {
-  nativeChatLatestTurnId,
-  nativeChatTranscriptSettledTurns
-} from './transcript/turns/native-chat-terminal-turn'
+import { createNativeChatTurnTimingSelector } from './transcript/turns/native-chat-terminal-turn'
+
+const settledTurns = (messages: readonly NativeChatMessage[]) =>
+  createNativeChatTurnTimingSelector()(messages).transcriptSettled
+const latestTurnId = (messages: readonly NativeChatMessage[]) =>
+  createNativeChatTurnTimingSelector()(messages).latestTurnId
 
 function row(
   id: string,
@@ -20,10 +22,10 @@ function notification(id: string, timestamp: number): NativeChatMessage {
   }
 }
 
-describe('nativeChatTranscriptSettledTurns', () => {
+describe('settled turns', () => {
   // A reminder is user-role in the transcript but lands mid-turn: it is not a prompt.
   it('times a turn across a harness reminder injected mid-turn', () => {
-    const settled = nativeChatTranscriptSettledTurns([
+    const settled = settledTurns([
       row('u1', 'user', 0),
       row('a1', 'assistant', 5_000),
       {
@@ -38,7 +40,7 @@ describe('nativeChatTranscriptSettledTurns', () => {
 
   // A background-task notification lands after the turn settled and the agent answers it.
   it('times a task notification as a turn of its own', () => {
-    const settled = nativeChatTranscriptSettledTurns([
+    const settled = settledTurns([
       row('u1', 'user', 0),
       row('a1', 'assistant', 10_000),
       notification('n1', 200_000),
@@ -52,10 +54,10 @@ describe('nativeChatTranscriptSettledTurns', () => {
   })
 })
 
-describe('nativeChatLatestTurnId', () => {
+describe('latest turn', () => {
   it('names the last prompt, not a harness reminder after it', () => {
     expect(
-      nativeChatLatestTurnId([
+      latestTurnId([
         row('u1', 'user', 0),
         row('a1', 'assistant', 5_000),
         {
@@ -65,12 +67,12 @@ describe('nativeChatLatestTurnId', () => {
       ])
     ).toBe('u1')
     expect(
-      nativeChatLatestTurnId([
+      latestTurnId([
         row('u1', 'user', 0),
         row('a1', 'assistant', 5_000),
         notification('n1', 10_000)
       ])
     ).toBe('n1')
-    expect(nativeChatLatestTurnId([row('a1', 'assistant', 0)])).toBeNull()
+    expect(latestTurnId([row('a1', 'assistant', 0)])).toBeNull()
   })
 })

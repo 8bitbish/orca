@@ -1,4 +1,4 @@
-import type { SqlAgentSessionJournal } from '../../../agent-session-journal/journal-sql-store'
+import type { SqlAgentSessionJournal } from '../../../agent-session-journal/store/journal-sql-store'
 import type { DeferredStructuredAgentSessionEventSink } from '../../journal-ingress/structured-agent-session-event-sink'
 import { StructuredAgentSessionSnapshotRoutes } from '../structured-agent-session-snapshot-routes'
 import { testEventSinkLogging } from './structured-agent-session-logger.test-fixture'

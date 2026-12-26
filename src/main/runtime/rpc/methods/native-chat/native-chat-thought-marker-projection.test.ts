@@ -8,15 +8,16 @@ import {
   call,
   clearStructuredHostStub,
   hostCalls,
-  installStructuredHostStub
+  hostStub
 } from '../structured-sessions/protocol/structured-agent-session-rpc.test-fixture'
 import {
   SESSION,
   STRUCTURED_CLIENT
 } from '../structured-sessions/protocol/structured-agent-session-rpc-client.test-fixture'
+import { setStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { projectThoughtMarkerMessages } from './native-chat-thought-marker-projection'
 
-beforeEach(installStructuredHostStub)
+beforeEach(() => setStructuredAgentSessionHost(hostStub()))
 afterEach(clearStructuredHostStub)
 
 function item(itemId: string, sequence: number, text: string): AgentJournalRenderItem {

@@ -7,8 +7,10 @@ import { RpcDispatcher } from '../../dispatcher'
 import type { RpcRequest } from '../../core'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { isMobileRpcMethodAllowed } from '../../server/runtime-rpc-mobile-method-access'
-import { ALL_RPC_METHODS } from '../rpc-method-registry'
+import { loadAllRpcMethods } from '../rpc-method-registry'
 import { NATIVE_CHAT_SLACK_METHODS } from './native-chat-slack'
+
+const ALL_RPC_METHODS = await loadAllRpcMethods()
 
 const home = vi.hoisted(() => ({ dir: '' }))
 vi.mock('node:os', async (importOriginal) => {

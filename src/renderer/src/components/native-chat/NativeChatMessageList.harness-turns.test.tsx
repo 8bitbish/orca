@@ -16,15 +16,17 @@ import { NativeChatMessageList } from './NativeChatMessageList'
 import { createNativeChatMessageListProjection } from './conversation/projection/native-chat-message-list-projection'
 import { assembleNativeChatSession } from './session/terminal/assembly/native-chat-session-assembler'
 import { compareNativeChatDisplayMessages as compareMessages } from '../../../../shared/native-chat/transcript/messages/native-chat-message-order'
-import {
-  nativeChatLatestTurnId,
-  nativeChatTranscriptSettledTurns
-} from '../../../../shared/native-chat/transcript/turns/native-chat-terminal-turn'
+import { createNativeChatTurnTimingSelector } from '../../../../shared/native-chat/transcript/turns/native-chat-terminal-turn'
 import {
   buildNativeChatTranscriptSlots,
   type NativeChatMessageSlot
 } from './conversation/slots/native-chat-transcript-slots'
 import type { NativeChatLiveSession } from './session/terminal/read/native-chat-live-session-contract'
+
+const settledTurns = (messages: readonly NativeChatMessage[]) =>
+  createNativeChatTurnTimingSelector()(messages).transcriptSettled
+const latestTurnId = (messages: readonly NativeChatMessage[]) =>
+  createNativeChatTurnTimingSelector()(messages).latestTurnId
 
 const TEST_VIEWPORT_HEIGHT_PX = 1_000_000
 const TEST_ROW_HEIGHT_PX = 48
@@ -121,7 +123,7 @@ describe('terminal-backed transcript with background-task notifications', () => 
     expect(turnOf('Assistant reply 3.')).toBe(ids.prompt2)
     expect(turnOf('Assistant reply 4.')).toBe(ids.notification2)
 
-    const settled = nativeChatTranscriptSettledTurns(session.messages)
+    const settled = settledTurns(session.messages)
     expect(
       Object.fromEntries([...settled].map(([key, turn]) => [key, turn?.workedSeconds]))
     ).toEqual({
@@ -130,7 +132,7 @@ describe('terminal-backed transcript with background-task notifications', () => 
       [ids.prompt2]: 12,
       [ids.notification2]: 3
     })
-    expect(nativeChatLatestTurnId(session.messages)).toBe(ids.prompt3)
+    expect(latestTurnId(session.messages)).toBe(ids.prompt3)
 
     const slots = buildNativeChatTranscriptSlots({
       messages,
@@ -192,7 +194,7 @@ describe('terminal-backed transcript with background-task notifications', () => 
         session={session}
         isWorking={false}
         expandSignal={false}
-        settledTurns={nativeChatTranscriptSettledTurns(session.messages)}
+        settledTurns={settledTurns(session.messages)}
       />,
       { wrapper: TooltipProvider }
     )
@@ -221,7 +223,7 @@ describe('terminal-backed transcript with background-task notifications', () => 
         isWorking
         workingStartedAt={startedAt}
         expandSignal={false}
-        settledTurns={nativeChatTranscriptSettledTurns(upToNotification)}
+        settledTurns={settledTurns(upToNotification)}
       />,
       { wrapper: TooltipProvider }
     )

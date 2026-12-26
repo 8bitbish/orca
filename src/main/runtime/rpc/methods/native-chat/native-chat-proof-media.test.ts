@@ -26,8 +26,10 @@ import {
   slackCacheImageCodec,
   type SlackCacheImageCodec
 } from '../../../../native-chat/slack-cache-image'
-import { ALL_RPC_METHODS } from '../rpc-method-registry'
+import { loadAllRpcMethods } from '../rpc-method-registry'
 import { NATIVE_CHAT_PROOF_MEDIA_METHODS } from './native-chat-proof-media'
+
+const ALL_RPC_METHODS = await loadAllRpcMethods()
 
 const home = vi.hoisted(() => ({ dir: '' }))
 vi.mock('node:os', async (importOriginal) => {

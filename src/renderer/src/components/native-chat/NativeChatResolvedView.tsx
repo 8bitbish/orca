@@ -1,4 +1,5 @@
-import { useAgentStatus } from '@/runtime/agent-status/use-agent-status'
+import { useAgentStatusSelector } from '@/runtime/agent-status/use-agent-status'
+import { useShallow } from '@/store/shallow'
 import { useNativeChatDeliveryProjection } from './session/terminal/delivery/use-native-chat-delivery-projection'
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { NativeChatComposerHostQueueContext } from './native-chat-composer-host-queue-context'
@@ -96,13 +97,19 @@ export function NativeChatResolvedView({
   const launchDraftSignal = useNativeChatLaunchDraftSignal({ terminalTabId, agent, session })
   // Use the live session’s reconciled lifecycle for every working-state consumer.
   const liveWorking = session.status === 'working'
-  // Preview the in-progress hook reply before its completed transcript turn arrives.
-  const hookPreview = useAgentStatus(paneKey)?.lastAssistantMessage
-  // Tool stdout/errors ride the same field for status-card previews; they are not the reply.
-  const hookPreviewIsToolOutput = useAgentStatus(paneKey)?.lastAssistantMessageIsToolOutput === true
-  // A coalesced interrupt/restart can stay working; the newer epoch must still clear Stop suppression.
-  const workingEpoch = useAgentStatus(paneKey)?.stateStartedAt ?? null
-  const turnEpoch = useAgentStatus(paneKey)?.turnStartedAt ?? null
+  const { hookPreview, workingEpoch, turnEpoch } = useAgentStatusSelector(
+    paneKey,
+    useShallow((entry) => ({
+      // The same field carries tool output, which must never appear as an assistant reply.
+      hookPreview:
+        liveWorking && entry?.lastAssistantMessageIsToolOutput !== true
+          ? entry?.lastAssistantMessage
+          : undefined,
+      // A coalesced interrupt and restart can stay working while its epoch changes.
+      workingEpoch: entry?.stateStartedAt ?? null,
+      turnEpoch: entry?.turnStartedAt ?? null
+    }))
+  )
   const sendWorkingEpoch =
     (session.hookWorking ?? liveWorking) || session.hookAwaitingInput ? turnEpoch : undefined
   const canSend = useNativeChatCanSend(targetPtyId)
@@ -201,14 +208,16 @@ export function NativeChatResolvedView({
   const { card: shownPromptCard, collapsedCard } = promptCardPresentation
   const mountedPromptCard = shownPromptCard ?? collapsedCard
   const composerReady = shownPromptCard === null && targetPtyId !== null && canSend
-  const sessionWithPending = useNativeChatSessionWithPending(sessionAfterCommandBoundaries, {
-    pending,
-    commandMarkers,
-    previewText: hookPreview,
-    working: liveWorking,
-    previewIsToolOutput: hookPreviewIsToolOutput,
-    workingEpoch: sendWorkingEpoch
-  })
+  const { sessionWithPending, messagesWithPending } = useNativeChatSessionWithPending(
+    sessionAfterCommandBoundaries,
+    {
+      pending,
+      commandMarkers,
+      previewText: hookPreview,
+      working: liveWorking,
+      workingEpoch: sendWorkingEpoch
+    }
+  )
   // Include pending sends when selecting view state so the first echo leaves the empty screen immediately.
   const viewState = selectNativeChatViewState(sessionWithPending)
 
@@ -362,13 +371,17 @@ export function NativeChatResolvedView({
                 onStop={stopAgent}
                 onOptimisticSend={onOptimisticSend}
                 onOptimisticSendCanceled={delivery.cancel}
-                optimisticSendOutcome={delivery}
+                optimisticSendOutcome={{
+                  reject: delivery.reject,
+                  holdUnconfirmed: delivery.holdUnconfirmed
+                }}
                 onSlashCommand={onSlashCommand}
                 onSubmitted={revealLatest}
                 answerCommandLocally={answerLocally}
                 onSwitchToTerminal={onSwitchToTerminal}
                 launchSeed={{ ...launchDraftSignal, ownsTabWideLaunchDraft, readTerminalDraft }}
-                recallSource={{ messages: sessionWithPending.messages, commands: commandMarkers }}
+                // Recall uses sent prompts plus commands. Streaming assistant text changes on every update.
+                recallSource={{ messages: messagesWithPending, commands: commandMarkers }}
               />
             </NativeChatComposerHostQueueContext>
           </div>

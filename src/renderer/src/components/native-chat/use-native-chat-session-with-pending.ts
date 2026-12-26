@@ -22,11 +22,10 @@ export function useNativeChatSessionWithPending<S extends { messages: NativeChat
     commandMarkers: NativeChatCommandMarker[]
     previewText: string | null | undefined
     working: boolean
-    previewIsToolOutput: boolean | undefined
     workingEpoch: number | null | undefined
   }
-): S {
-  const { pending, commandMarkers, previewText, working, previewIsToolOutput, workingEpoch } = args
+): { sessionWithPending: S; messagesWithPending: NativeChatMessage[] } {
+  const { pending, commandMarkers, previewText, working, workingEpoch } = args
   const pendingMessages = useMemo(
     () => pendingSendsAsMessages(pending, session.messages, workingEpoch),
     [pending, session.messages, workingEpoch]
@@ -42,12 +41,11 @@ export function useNativeChatSessionWithPending<S extends { messages: NativeChat
       deriveNativeChatStreamingText({
         messages: messagesWithPending,
         previewText,
-        working,
-        previewIsToolOutput
+        working
       }),
-    [messagesWithPending, previewText, working, previewIsToolOutput]
+    [messagesWithPending, previewText, working]
   )
-  return useMemo<S>(() => {
+  const sessionWithPending = useMemo<S>(() => {
     if (pending.length === 0 && commandMarkers.length === 0 && !streamingText) {
       return session
     }
@@ -61,4 +59,5 @@ export function useNativeChatSessionWithPending<S extends { messages: NativeChat
       ]
     }
   }, [session, pending, pendingMessages, commandMarkers, streamingText])
+  return { sessionWithPending, messagesWithPending }
 }

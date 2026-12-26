@@ -1,4 +1,5 @@
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RpcMethodName } from '../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { TERMINAL_MESSAGE_QUEUE_RUNTIME_CAPABILITY } from '../../../shared/terminal-message-queue-capability'
 import type {
   TerminalMessageQueueEditResult,
@@ -59,7 +60,7 @@ export async function supportsTerminalMessageQueue(
 
 function call<TResult>(
   target: TerminalMessageQueueClientTarget,
-  method: string,
+  method: Extract<RpcMethodName, `terminalMessageQueue.${string}`>,
   params: Record<string, unknown>
 ): Promise<TResult> {
   return callRuntimeRpc<TResult>(target.runtime, method, { ...target.ref, ...params })
