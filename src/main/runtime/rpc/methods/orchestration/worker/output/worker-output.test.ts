@@ -15,7 +15,9 @@ function codexMessage(id: string, text: string): string {
 describe('exact orchestration worker output', () => {
   let directory: string
   let transcriptA: string
-  let providerSession: ReturnType<OrcaRuntimeService['getExactWorkerProviderSession']>
+  let providerSession: ReturnType<
+    OrcaRuntimeService['parts']['workers']['getExactWorkerProviderSession']
+  >
   let runtime: OrcaRuntimeService
   const readTerminal = vi.fn()
 
@@ -43,7 +45,7 @@ describe('exact orchestration worker output', () => {
       nextCursor: '9'
     })
     runtime = {
-      getExactWorkerProviderSession: vi.fn(() => providerSession),
+      parts: { workers: { getExactWorkerProviderSession: vi.fn(() => providerSession) } },
       getTerminalProcessIncarnation: vi.fn(() => 'pty:incarnation-1'),
       getTerminalPaneKey: vi.fn(() => 'tab:worker'),
       readTerminal

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from 'react'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useAppStore } from '@/store'
 import {
   NativeChatShellRunContext,
@@ -41,8 +42,7 @@ export function useNativeChatShellRunWorkspace(
       return
     }
     let cancelled = false
-    void window.api.gitBash
-      .isAvailable()
+    void callRuntimeRpc<boolean>({ kind: 'local' }, 'host.gitBash.isAvailable')
       .then((available) => !cancelled && setGitBashAvailable(available))
       .catch(() => !cancelled && setGitBashAvailable(false))
     return () => {

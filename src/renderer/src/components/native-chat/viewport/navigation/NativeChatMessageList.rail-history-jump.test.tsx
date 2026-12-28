@@ -33,7 +33,7 @@ import {
   transcriptWindowTop
 } from '../virtualization/native-chat-window-test-layout'
 import type { NativeChatRailOutlineEntry } from '../rail/native-chat-message-rail-items'
-import type { NativeChatOlderPageResult } from '../history/native-chat-pagination'
+import type { NativeChatOlderPageResult } from '@/runtime/native-chat/session-read/native-chat-pagination'
 import {
   estimateNativeChatRowHeight,
   nativeChatRowContentMetrics

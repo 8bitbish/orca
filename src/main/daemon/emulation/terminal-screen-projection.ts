@@ -4,6 +4,10 @@ import {
   readTerminalComposerTypedText,
   type TerminalComposerDraft
 } from '../../../shared/terminal/input/terminal-composer-draft'
+import {
+  detectHiddenCursorMiniMaxCodeDraft,
+  readMiniMaxCodeComposerDraft
+} from '../../../shared/terminal/input/minimax-code-composer'
 import type { HeadlessEmulator } from './headless-emulator'
 import type { HeadlessTerminalRow } from './headless-terminal-rows'
 import type {
@@ -38,10 +42,12 @@ function projectComposer(
   composerDraft?: string
 } {
   const context = emulator.getCursorLineContext(undefined, options)
-  const region = detectTerminalComposerDraft(context)
+  const region = detectTerminalComposerDraft(context) ?? detectHiddenCursorMiniMaxCodeDraft(context)
   if (region) {
     // Null means the typed text could not be verified, so report it as painted; '' means none was typed.
-    const typed = readTerminalComposerTypedText(context) ?? region.text
+    // A projection has no agent, so MiniMax Code's editor is known by its rules around the `›` row.
+    const typed =
+      readMiniMaxCodeComposerDraft(context) ?? readTerminalComposerTypedText(context) ?? region.text
     return { region, read: typed ? { draft: typed } : {}, composerDraft: region.text }
   }
   const prompt = detectTerminalComposerPrompt(context)
@@ -142,12 +148,17 @@ export function projectedComposerDraft(
 
 const PROJECTED_PROMPT_GLYPHS: ReadonlySet<string> = new Set(['❯', '›', '»'])
 
+/** The row a projection blanked the composer draft on; -1 when none shows. */
+export function projectedPromptRow(lines: readonly string[]): number {
+  return lines.findLastIndex((line) => PROJECTED_PROMPT_GLYPHS.has(line))
+}
+
 /** Restore blanked drafts before rules inspect what the TUI painted. */
 export function restoreProjectedComposerDraft(
   lines: readonly string[],
   draft: string | undefined
 ): string[] {
-  const promptRow = draft ? lines.findLastIndex((line) => PROJECTED_PROMPT_GLYPHS.has(line)) : -1
+  const promptRow = draft ? projectedPromptRow(lines) : -1
   if (draft === undefined || promptRow === -1) {
     return [...lines]
   }

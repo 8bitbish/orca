@@ -91,7 +91,7 @@ export async function activateBackendRuntime(
     await import('../runtime/terminal/identity/agent-status-observed-pane-identity')
 
   const { disposeWatcherProcessAndWait } =
-    await import('../ipc/filesystem/watcher-process/parcel-watcher-process')
+    await import('../filesystem/watcher-process/parcel-watcher-process')
 
   let uninstallHookStatusRepublish = (): void => {}
   let uninstallObservedStatusIdentity = (): void => {}
@@ -240,8 +240,9 @@ export async function activateBackendRuntime(
   // Status changes must republish session.tabs to paired clients.
   const getRuntime = () => runtime
   uninstallHookStatusRepublish = installHookStatusSessionTabsRepublish(agentHookServer, getRuntime)
-  // Why the queue too: orcad is the execution host for its PTYs, so its queue reads its own store.
-  registerCleanup(runtime.attachAgentHookServer(agentHookServer))
+  // Orcad is the execution host for its PTYs, so its queue reads its own store.
+  runtime.parts.messageQueue.attachHookServer(agentHookServer)
+  registerCleanup(runtime.attachAgentStatusStore(agentHookServer))
   host.installDesktopAgentStatusPublisher?.(runtime, agentHookServer, registerCleanup)
 
   // Headless registration threads Store into persistence; account homes prefer client then host selection.
@@ -327,12 +328,15 @@ export async function activateBackendRuntime(
   await idleExitStartup.start({
     rpc,
     agentStates: () => agentHookServer.getStatusSnapshot(),
-    hasStagedMigration: () => profileStore.hasStagedOrcadMigrationCatalog(),
+    hasStagedMigration: () =>
+      profileStore.parts.orcadCatalogImports.hasStagedOrcadMigrationCatalog(),
     automationsBusy: () => orcadSchedulersKeepHostBusy(runtime, profileStore),
     emulatorsBusy: async () =>
       (await runtime.getEmulatorBridge()?.hasLiveManagedSessions()) ?? false,
     registerCleanup
   })
-  host.exposeRuntime?.(runtime, profileStore, { stats, automations, getAdditionalCodexHomePaths })
+  const codexRuntimeHome = accountLaunch?.codexRuntimeHome ?? null
+  const extra = { stats, automations, getAdditionalCodexHomePaths }
+  host.exposeRuntime?.(runtime, profileStore, { ...extra, codexRuntimeHome })
   return { readiness }
 }

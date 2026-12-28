@@ -1,11 +1,11 @@
-import { createContext, createElement, useContext } from 'react'
-import type { TextProps } from 'react-native'
+import { createContext, createElement, useContext, type Ref } from 'react'
+import type { HostInstance, TextProps } from 'react-native'
 import { MarkdownTextContext } from './mobile-markdown-text-setup'
 
 /** False turns selection off for every run in the block, whatever the run asks for. */
 export const MarkdownSelectableContext = createContext(true)
 
-export function MarkdownText(props: TextProps): React.JSX.Element {
+export function MarkdownText(props: TextProps & { ref?: Ref<HostInstance> }): React.JSX.Element {
   const { TextComponent, androidTranscript, onLongPress } = useContext(MarkdownTextContext)
   const selectable = useContext(MarkdownSelectableContext)
   const selectionOff = !selectable || (androidTranscript && props.selectable === true)

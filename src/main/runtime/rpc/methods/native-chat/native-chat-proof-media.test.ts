@@ -19,7 +19,7 @@ import { RUNTIME_CAPABILITIES } from '../../../../../shared/remote-runtime/proto
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcRequest } from '../../core'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import { isMobileRpcMethodAllowed } from '../../server/runtime-rpc-mobile-method-access'
+import { MOBILE_RPC_METHOD_ALLOWLIST } from '../../server/runtime-rpc-mobile-method-allowlist'
 import { clearProofImageBitmaps } from '../../../../native-chat/proof-image-region'
 import {
   setSlackCacheImageCodec,
@@ -84,7 +84,7 @@ describe('nativeChat.proofMedia*', () => {
     expect(NATIVE_CHAT_PROOF_MEDIA_RUNTIME_CAPABILITY).toBe('native-chat.proof-media.v1')
     for (const name of NATIVE_CHAT_PROOF_MEDIA_MOBILE_METHODS) {
       expect(ALL_RPC_METHODS.some((method) => method.name === name)).toBe(true)
-      expect(isMobileRpcMethodAllowed(name)).toBe(true)
+      expect(MOBILE_RPC_METHOD_ALLOWLIST.has(name)).toBe(true)
     }
   })
 
@@ -216,7 +216,7 @@ describe('nativeChat.proofImageRegion', () => {
     expect(NATIVE_CHAT_PROOF_IMAGE_REGION_MOBILE_METHODS).toEqual(['nativeChat.proofImageRegion'])
     for (const name of NATIVE_CHAT_PROOF_IMAGE_REGION_MOBILE_METHODS) {
       expect(ALL_RPC_METHODS.some((method) => method.name === name)).toBe(true)
-      expect(isMobileRpcMethodAllowed(name)).toBe(true)
+      expect(MOBILE_RPC_METHOD_ALLOWLIST.has(name)).toBe(true)
     }
   })
 

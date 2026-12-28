@@ -1,6 +1,6 @@
 import { useCallback, useImperativeHandle, type ForwardedRef } from 'react'
 import type { ClipboardEventLike } from '../../paste/native-chat-clipboard-payload'
-import type { NativeChatComposerHandle } from '../native-chat-composer-types'
+import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import type { NativeChatStructuredComposerTransport } from '../submit/native-chat-structured-composer-transport'
 import { useNativeChatComposerPaste } from '../../paste/use-native-chat-composer-paste'
 import { useNativeChatGeneratedImageAttach } from '../../paste/use-native-chat-generated-image-attach'
@@ -107,11 +107,9 @@ export function useNativeChatComposerHandle(
     ...pasteArgs,
     insertTypedText: insertPastedTextOrFile
   })
-  const editorInput = useCallback(() => textareaRef.current, [textareaRef])
   const attachGeneratedImage = useNativeChatGeneratedImageAttach(
     pasteParts,
-    args.resolveAttachmentOwner,
-    editorInput
+    args.resolveAttachmentOwner
   )
 
   // Sent like typed text through the same path as Enter, leaving the user's draft in place.

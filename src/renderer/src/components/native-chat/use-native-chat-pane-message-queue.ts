@@ -1,10 +1,8 @@
 import { useCallback, useMemo, type RefObject } from 'react'
 import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type { TerminalQueuedMessage } from '../../../../shared/terminal-message-queue-contract'
-import type {
-  NativeChatComposerHandle,
-  NativeChatComposerQueue
-} from './composer/native-chat-composer-types'
+import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
+import type { NativeChatComposerQueue } from './composer/native-chat-composer-types'
 import type { NativeChatQueuedMessagesProps } from './NativeChatQueuedMessages'
 import { useNativeChatMessageQueue } from './use-native-chat-message-queue'
 

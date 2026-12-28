@@ -17,7 +17,7 @@ vi.mock('../../session/terminal/send/native-chat-runtime-send', () => ({
 vi.mock('../../session/terminal/send/native-chat-runtime-image-send', () => ({
   sendNativeChatMessageWithImageAttachments: vi.fn()
 }))
-vi.mock('@/components/native-chat/telemetry/native-chat-telemetry', () => ({
+vi.mock('@/lib/agent-session/telemetry/native-chat-telemetry', () => ({
   emitNativeChatMessageSent: vi.fn()
 }))
 vi.mock('../../../../store/index', () => ({

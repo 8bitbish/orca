@@ -30,8 +30,8 @@ function subscriptionIdFor(ctx: RpcContext, frameId: string): string {
   return `terminalMessageQueue:${ctx.connectionId ?? 'local'}:${frameId}`
 }
 
-function queueOf(ctx: RpcContext): RpcContext['runtime']['terminalMessageQueue'] {
-  return ctx.runtime.terminalMessageQueue
+function queueOf(ctx: RpcContext): RpcContext['runtime']['parts']['messageQueue']['queue'] {
+  return ctx.runtime.parts.messageQueue.queue
 }
 
 export const TERMINAL_MESSAGE_QUEUE_METHODS = [
@@ -39,6 +39,7 @@ export const TERMINAL_MESSAGE_QUEUE_METHODS = [
     name: 'terminalMessageQueue.submit',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: TerminalMessageQueueSubmit,
     handler: async (params, ctx) =>
       queueOf(ctx).submit(targetOf(params), params.session, {
@@ -50,6 +51,7 @@ export const TERMINAL_MESSAGE_QUEUE_METHODS = [
     name: 'terminalMessageQueue.list',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: TerminalMessageQueueTarget,
     handler: async (params, ctx) => ({ snapshot: queueOf(ctx).list(targetOf(params)) })
   }),
@@ -57,6 +59,7 @@ export const TERMINAL_MESSAGE_QUEUE_METHODS = [
     name: 'terminalMessageQueue.remove',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: TerminalMessageQueueRemove,
     handler: async (params, ctx) => ({
       snapshot: queueOf(ctx).remove(targetOf(params), params.itemId)
@@ -66,6 +69,7 @@ export const TERMINAL_MESSAGE_QUEUE_METHODS = [
     name: 'terminalMessageQueue.edit',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: TerminalMessageQueueEdit,
     handler: async (params, ctx) =>
       queueOf(ctx).edit(targetOf(params), params.itemId, {
@@ -77,6 +81,7 @@ export const TERMINAL_MESSAGE_QUEUE_METHODS = [
     name: 'terminalMessageQueue.stop',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: TerminalMessageQueueTarget,
     handler: async (params, ctx) => queueOf(ctx).stop(targetOf(params), params.session)
   }),
@@ -84,6 +89,7 @@ export const TERMINAL_MESSAGE_QUEUE_METHODS = [
     name: 'terminalMessageQueue.sendNext',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: TerminalMessageQueueTarget,
     handler: async (params, ctx) => queueOf(ctx).sendNext(targetOf(params))
   }),
@@ -91,6 +97,7 @@ export const TERMINAL_MESSAGE_QUEUE_METHODS = [
     name: 'terminalMessageQueue.subscribe',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: TerminalMessageQueueSubscribe,
     handler: async (params, ctx, emit) => {
       const subscriptionId = subscriptionIdFor(ctx, ctx.requestId ?? randomUUID())
@@ -114,6 +121,7 @@ export const TERMINAL_MESSAGE_QUEUE_METHODS = [
     name: 'terminalMessageQueue.unsubscribe',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: TerminalMessageQueueUnsubscribe,
     handler: async (params, ctx) => {
       ctx.runtime.cleanupSubscription(subscriptionIdFor(ctx, params.subscriptionId))

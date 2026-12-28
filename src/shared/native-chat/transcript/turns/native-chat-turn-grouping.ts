@@ -6,11 +6,11 @@ import {
 
 import type { AgentJournalRenderItem } from '../../../agent-session/journal/agent-session-journal-types'
 import { readAgentJournalTurn } from '../../../agent-session/lifecycle/records/agent-session-turn-record'
-import type { NativeChatMessage, NativeChatRole } from '../../native-chat-types'
+import type { NativeChatMessage } from '../../native-chat-types'
 import { isHarnessTurnOpenerMessage, isNoiseMessage } from '../messages/native-chat-noise'
 import { isNativeChatProviderTurnStart } from './native-chat-provider-turn-start'
 
-type NativeChatTurnRow = { id: string; role: NativeChatRole }
+type NativeChatTurnRow = Pick<NativeChatMessage, 'id' | 'role' | 'unsent'>
 
 export type NativeChatTurnMember = Pick<
   NativeChatMessage,
@@ -34,12 +34,11 @@ export function nativeChatRowTurnKeys<Row extends NativeChatTurnRow>(
     const owned = turnKeysByItemId?.get(message.id)
     if (owned !== undefined) {
       currentTurnKey = owned
-      return owned
-    }
-    if (opensTurn(message)) {
+    } else if (opensTurn(message)) {
       currentTurnKey = message.id
     }
-    return currentTurnKey
+    // Hide an unsent row without losing the host's attribution for later rows.
+    return message.unsent === true ? undefined : currentTurnKey
   })
 }
 

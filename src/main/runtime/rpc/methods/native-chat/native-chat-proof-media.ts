@@ -19,6 +19,7 @@ export const NATIVE_CHAT_PROOF_MEDIA_METHODS = [
     name: 'nativeChat.proofMediaInfo',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: NativeChatProofMediaInfo,
     handler: async (params) => readProofMediaInfo({ path: params.path })
   }),
@@ -26,6 +27,7 @@ export const NATIVE_CHAT_PROOF_MEDIA_METHODS = [
     name: 'nativeChat.proofMediaRead',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: NativeChatProofMediaRead,
     handler: async (params) => readProofMediaChunk(params)
   }),
@@ -33,6 +35,7 @@ export const NATIVE_CHAT_PROOF_MEDIA_METHODS = [
     name: 'nativeChat.proofMediaThumbnail',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: NativeChatProofMediaThumbnail,
     // Thumbnails are capped at 1 MB encoded, so the base64 reply fits any RPC content budget.
     handler: async (params) => readProofImage({ path: params.path, variant: 'thumbnail' })
@@ -42,6 +45,7 @@ export const NATIVE_CHAT_PROOF_MEDIA_METHODS = [
     name: 'nativeChat.proofImageRegion',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: NativeChatProofImageRegion,
     handler: async (params) => readProofImageRegion(params)
   })

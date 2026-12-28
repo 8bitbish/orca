@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcRequest } from '../../core'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import { isMobileRpcMethodAllowed } from '../../server/runtime-rpc-mobile-method-access'
+import { MOBILE_RPC_METHOD_ALLOWLIST } from '../../server/runtime-rpc-mobile-method-allowlist'
 import { loadAllRpcMethods } from '../rpc-method-registry'
 import { NATIVE_CHAT_SLACK_METHODS } from './native-chat-slack'
 
@@ -48,7 +48,7 @@ afterEach(() => {
 describe('nativeChat.slackImage', () => {
   it('is registered and open to paired phones', () => {
     expect(ALL_RPC_METHODS.some((method) => method.name === 'nativeChat.slackImage')).toBe(true)
-    expect(isMobileRpcMethodAllowed('nativeChat.slackImage')).toBe(true)
+    expect(MOBILE_RPC_METHOD_ALLOWLIST.has('nativeChat.slackImage')).toBe(true)
   })
 
   it('serves an image from the host cache', async () => {
@@ -99,7 +99,7 @@ describe('nativeChat.slackNames', () => {
 
   it('is registered, open to paired phones, and names ids from the host cache', async () => {
     expect(ALL_RPC_METHODS.some((method) => method.name === 'nativeChat.slackNames')).toBe(true)
-    expect(isMobileRpcMethodAllowed('nativeChat.slackNames')).toBe(true)
+    expect(MOBILE_RPC_METHOD_ALLOWLIST.has('nativeChat.slackNames')).toBe(true)
     writeFileSync(
       path.join(home.dir, 'Library', 'Caches', 'slack-mcp', 'users.json'),
       JSON.stringify({ UFAKE0010: { info: { name: 'Ada' } } })

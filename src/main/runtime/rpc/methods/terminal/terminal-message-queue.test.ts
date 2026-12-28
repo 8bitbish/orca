@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcRequest } from '../../core'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import { isMobileRpcMethodAllowed } from '../../server/runtime-rpc-mobile-method-access'
+import { MOBILE_RPC_METHOD_ALLOWLIST } from '../../server/runtime-rpc-mobile-method-allowlist'
 import { RUNTIME_CAPABILITIES } from '../../../../../shared/remote-runtime/protocol/protocol-version'
 import {
   TERMINAL_MESSAGE_QUEUE_RUNTIME_CAPABILITY,
@@ -56,7 +56,7 @@ function createDispatcher() {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: these methods read only the queue host, the runtime id and the subscription registry.
   const runtime = {
     getRuntimeId: () => 'test-runtime',
-    terminalMessageQueue: host,
+    parts: { messageQueue: { queue: host } },
     ...registry
   } as unknown as OrcaRuntimeService
   let liveListeners = 0
@@ -103,7 +103,7 @@ describe('terminalMessageQueue RPC', () => {
     expect(RUNTIME_CAPABILITIES).toContain(TERMINAL_MESSAGE_QUEUE_UNSUBSCRIBE_RUNTIME_CAPABILITY)
     for (const name of METHOD_NAMES) {
       expect(ALL_RPC_METHODS.some((method) => method.name === name)).toBe(true)
-      expect(isMobileRpcMethodAllowed(name)).toBe(true)
+      expect(MOBILE_RPC_METHOD_ALLOWLIST.has(name)).toBe(true)
     }
   })
 
