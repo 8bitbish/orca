@@ -10,7 +10,8 @@ import type { NativeChatPickerState } from '../pickers/use-native-chat-picker-st
 import {
   hasNativeChatStagedFiles,
   hasRestoredNativeChatDraftPaths,
-  captureNativeChatStagedInput
+  captureNativeChatStagedInput,
+  forgetRemovedNativeChatStagedFiles
 } from '@/store/native-chat/drafts/native-chat-draft-attachment-staging'
 import { mayHoldAgentReferences } from '../../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
 import {
@@ -44,6 +45,7 @@ import {
   readNativeChatComposerDraft,
   updateNativeChatComposerDraft
 } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
+import { currentDraftScope } from '@/store/native-chat/drafts/native-chat-launch-draft-source'
 import { nativeChatComposerDraftLeftAfterSend } from '@/store/native-chat/drafts/native-chat-composer-draft-comparison'
 import {
   admitNativeChatPastedText,
@@ -177,7 +179,7 @@ export function useNativeChatStructuredComposerSend({
       // A card reply leaves the draft, and the files staged with it, for the user's own send.
       const stagedInput =
         !(hostCommand || options?.keepDraft) &&
-        !structuredTransport.attachmentStagingScope &&
+        (!structuredTransport.attachmentStagingScope || structuredTransport.sessionPending) &&
         (hasNativeChatStagedFiles(draftScopeKey) ||
           (structuredTransport.runtimeEnvironmentId !== null &&
             hasRestoredNativeChatDraftPaths(draftScopeKey)))
@@ -241,6 +243,10 @@ export function useNativeChatStructuredComposerSend({
           restoreNativeChatReplyTarget(draftScopeKey, reply, replyTakenAt)
         }
       }
+      const returnDraft = () => {
+        finishNativeChatComposerSubmission(draftScopeKey, submission, recoversDraft())
+        returnReply()
+      }
       const targetSelection = structuredTransport.harnessSwitch?.targetSelection
       if (interactionPrefix) {
         pendingModeScopeRef.current = draftScopeKey
@@ -252,6 +258,7 @@ export function useNativeChatStructuredComposerSend({
         promptSkillRefs(options?.keepDraft ? undefined : submission.draft?.document),
         {
           ...intent,
+          ...(structuredTransport.sessionPending ? { onLaunchAbandoned: returnDraft } : {}),
           ...(interactionPrefix ? { interactionModeCommand: interactionPrefix.token } : {}),
           ...(targetSelection ? { targetSelection } : {}),
           ...(stagedInput && {
@@ -269,8 +276,7 @@ export function useNativeChatStructuredComposerSend({
             structuredTransport.onError(error, refusedWhile ? { refusedWhile } : undefined)
           }
           if (!accepted) {
-            finishNativeChatComposerSubmission(draftScopeKey, submission, recoversDraft())
-            returnReply()
+            returnDraft()
             return false
           }
           transferred = true
@@ -280,11 +286,11 @@ export function useNativeChatStructuredComposerSend({
             revealsTranscript && (!hostCommand || isCurrent()) ? revealAdmitted : undefined
           )
           consume()
+          forgetRemovedNativeChatStagedFiles(currentDraftScope(draftScopeKey))
           return true
         })
         .catch((error) => {
-          finishNativeChatComposerSubmission(draftScopeKey, submission, recoversDraft())
-          returnReply()
+          returnDraft()
           if (hostCommand && !isCurrent()) {
             return false
           }

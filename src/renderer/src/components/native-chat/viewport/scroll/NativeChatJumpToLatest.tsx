@@ -6,40 +6,41 @@
 import { ArrowDown } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-
-/** Keeps focus where the reader was typing: a pointer press never moves it here. */
-function keepFocus(event: React.MouseEvent): void {
-  event.preventDefault()
-}
+import { cn } from '@/lib/class-names'
+import { keepFocusOnPress, NATIVE_CHAT_FLOATING_BUTTON_CLASS } from './native-chat-floating-button'
 
 export function NativeChatJumpToLatest({
   visible,
   onJump,
-  label
+  label,
+  beside
 }: {
   visible: boolean
   onJump: () => void
   /** Jump to latest by default; names the button and its tooltip. */
   label?: string
+  /** Another floating button sharing its row, before it. */
+  beside?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const name = label ?? t('components.native-chat.jumpToLatest', 'Jump to latest')
   return (
-    // Placed inside the scroller, so a wheel over the button scrolls the transcript natively and
-    // reaches the reader-scroll input; the zero-height sticky wrapper adds no scroll range.
-    <div className="sticky bottom-0 z-10 h-0">
+    <div
+      data-native-chat-jump-latest=""
+      className="pointer-events-none absolute inset-x-0 bottom-[max(calc(var(--spacing)*3),var(--native-chat-worker-jump-lift,0px))] flex items-end justify-center gap-2 px-12"
+    >
+      {beside}
       <Tooltip>
         <TooltipTrigger asChild>
           <button
             type="button"
             aria-label={name}
             data-shown={visible}
-            data-native-chat-jump-latest=""
             inert={!visible}
             aria-hidden={!visible || undefined}
-            onMouseDown={keepFocus}
+            onMouseDown={keepFocusOnPress}
             onClick={onJump}
-            className="absolute bottom-[max(calc(var(--spacing)*3),var(--native-chat-worker-jump-lift,0px))] left-1/2 flex size-8 -translate-x-1/2 items-center justify-center rounded-full border border-chat-composer-border bg-popover/80 text-popover-foreground shadow-sm data-[shown=true]:backdrop-blur-md motion-safe:[transition:opacity_150ms_var(--ease-out),translate_150ms_var(--ease-out),background-color_150ms_var(--ease-out),backdrop-filter_150ms_step-end] motion-safe:data-[shown=true]:[transition:opacity_150ms_var(--ease-out),translate_150ms_var(--ease-out),background-color_150ms_var(--ease-out),backdrop-filter_0ms] hover:bg-popover/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-white/18 dark:bg-secondary/95 dark:hover:bg-accent [[data-worker-dock-cramped]_&]:invisible data-[shown=false]:pointer-events-none data-[shown=false]:translate-y-1 data-[shown=false]:opacity-0"
+            className={cn(NATIVE_CHAT_FLOATING_BUTTON_CLASS, 'w-8 shrink-0')}
           >
             <ArrowDown className="size-4" />
           </button>

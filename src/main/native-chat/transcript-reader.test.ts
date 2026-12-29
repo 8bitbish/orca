@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { readNativeChatTranscript } from './transcript-reader'
-import { isNoiseMessage } from '../../shared/native-chat/transcript/messages/native-chat-noise'
+import { isNativeChatProviderTurnStart } from '../../shared/native-chat/transcript/turns/native-chat-provider-turn-start'
 
 let tempRoots: string[] = []
 
@@ -64,10 +64,10 @@ describe('readNativeChatTranscript (claude)', () => {
       throw new Error('expected messages')
     }
     expect(result.messages.map((m) => [m.id, m.role])).toEqual([
-      ['u-peer', 'user'],
+      ['u-peer', 'system'],
       ['a-synthetic-error', 'assistant']
     ])
-    expect(isNoiseMessage(result.messages[0])).toBe(true)
+    expect(isNativeChatProviderTurnStart(result.messages[0]!)).toBe(true)
   })
 
   it('keeps signed-empty and redacted thinking records as thought markers', async () => {

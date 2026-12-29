@@ -1,5 +1,7 @@
 import type { NativeChatMessage } from '../../../shared/native-chat/native-chat-types'
 import { extractString } from '../../../shared/text/trimmed-string'
+import { isNativeChatThoughtMarker } from '../../../shared/native-chat-thought-marker'
+import { isClaudeNarration } from '../../claude/transcripts/claude-narration'
 import { isClaudeNoResponseFiller } from './transcript-claude-harness-turn-records'
 import { claudeThinkingOnlyBlocks } from './transcript-record-blocks'
 
@@ -21,6 +23,13 @@ export function claudeAssistantAside(
   }
   const thought = claudeThinkingOnlyBlocks(message?.content)
   if (!thought) {
+    return undefined
+  }
+  // Narration is words to the person, which the normal decoder marks as such.
+  if (
+    isClaudeNarration(message?.content) &&
+    !isNativeChatThoughtMarker({ role: 'reasoning', blocks: thought })
+  ) {
     return undefined
   }
   return {

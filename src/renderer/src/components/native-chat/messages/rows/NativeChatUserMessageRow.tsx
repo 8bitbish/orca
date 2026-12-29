@@ -83,6 +83,7 @@ function PendingUserBubbleContent({
   replyQuote,
   structuredAttachments,
   runtimeContext,
+  pendingStagedScope,
   onRefolded
 }: {
   messageId: string
@@ -93,29 +94,24 @@ function PendingUserBubbleContent({
   replyQuote: ReturnType<typeof nativeChatReplyQuoteOf>
   structuredAttachments: boolean
   runtimeContext?: RuntimeFileOperationArgs | null
+  pendingStagedScope?: string
   onRefolded: () => void
 }): React.JSX.Element {
   const sessionId = useContext(NativeChatMarkdownImageOwnerContext)?.sessionId
-  const stagedScope = sessionId ? structuredAgentSessionDraftScopeKey(sessionId) : null
+  const stagedScope =
+    pendingStagedScope ?? (sessionId ? structuredAgentSessionDraftScopeKey(sessionId) : null)
   return markdown ? (
-    <>
-      <NativeChatImageAttachments
-        blocks={prose}
-        runtimeContext={runtimeContext}
-        stagedScope={stagedScope}
-        enablePreview={runtimeContext !== undefined}
-      />
-      {replyQuote ? <NativeChatReplyQuoteChip quote={replyQuote} /> : null}
-      <NativeChatUserMessageBody
-        messageId={messageId}
-        markdown={shownMarkdown}
-        drawnMarkdown={drawn}
-        structuredAttachments={structuredAttachments}
-        runtimeContext={runtimeContext}
-        stagedScope={stagedScope}
-        onRefolded={onRefolded}
-      />
-    </>
+    <NativeChatUserMessageBody
+      messageId={messageId}
+      markdown={shownMarkdown}
+      drawnMarkdown={drawn}
+      structuredAttachments={structuredAttachments}
+      runtimeContext={runtimeContext}
+      stagedScope={stagedScope}
+      onRefolded={onRefolded}
+      prose={prose}
+      replyQuote={replyQuote ? <NativeChatReplyQuoteChip quote={replyQuote} /> : null}
+    />
   ) : (
     <NativeChatImageAttachments
       blocks={prose}
@@ -133,6 +129,7 @@ export function NativeChatUserMessageRow({
   rowRef,
   onRefolded,
   runtimeContext,
+  pendingStagedScope,
   structuredAttachments = false,
   rewind,
   deliveryNotice
@@ -144,6 +141,7 @@ export function NativeChatUserMessageRow({
   onRefolded: () => void
   structuredAttachments?: boolean
   runtimeContext?: RuntimeFileOperationArgs | null
+  pendingStagedScope?: string
   rewind?: NativeChatRewindSurface
   deliveryNotice?: NativeChatDeliveryNotice
 }): React.JSX.Element {
@@ -231,27 +229,22 @@ export function NativeChatUserMessageRow({
               replyQuote={replyQuote}
               structuredAttachments={structuredAttachments}
               runtimeContext={runtimeContext}
+              pendingStagedScope={pendingStagedScope}
               onRefolded={onRefolded}
             />
           ) : markdown ? (
-            <>
-              <NativeChatImageAttachments
-                blocks={prose}
+            <NativeChatFencePreviewContext.Provider value={fenceScope}>
+              <NativeChatUserMessageBody
+                messageId={message.id}
+                markdown={shownMarkdown}
+                drawnMarkdown={drawn}
+                structuredAttachments={structuredAttachments}
                 runtimeContext={runtimeContext}
-                enablePreview={runtimeContext !== undefined}
+                onRefolded={onRefolded}
+                prose={prose}
+                replyQuote={replyQuote ? <NativeChatReplyQuoteChip quote={replyQuote} /> : null}
               />
-              {replyQuote ? <NativeChatReplyQuoteChip quote={replyQuote} /> : null}
-              <NativeChatFencePreviewContext.Provider value={fenceScope}>
-                <NativeChatUserMessageBody
-                  messageId={message.id}
-                  markdown={shownMarkdown}
-                  drawnMarkdown={drawn}
-                  structuredAttachments={structuredAttachments}
-                  runtimeContext={runtimeContext}
-                  onRefolded={onRefolded}
-                />
-              </NativeChatFencePreviewContext.Provider>
-            </>
+            </NativeChatFencePreviewContext.Provider>
           ) : (
             <NativeChatImageAttachments
               blocks={prose}

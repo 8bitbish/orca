@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcRequest } from '../../core'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
+import { noClientBrowserPages } from '../../testing/no-client-browser-pages.test-fixtures'
 import { MOBILE_RPC_METHOD_ALLOWLIST } from '../../server/runtime-rpc-mobile-method-allowlist'
 import { RUNTIME_CAPABILITIES } from '../../../../../shared/remote-runtime/protocol/protocol-version'
 import {
@@ -56,7 +57,7 @@ function createDispatcher() {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: these methods read only the queue host, the runtime id and the subscription registry.
   const runtime = {
     getRuntimeId: () => 'test-runtime',
-    parts: { messageQueue: { queue: host } },
+    parts: { browser: noClientBrowserPages, messageQueue: { queue: host } },
     ...registry
   } as unknown as OrcaRuntimeService
   let liveListeners = 0

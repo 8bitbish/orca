@@ -55,6 +55,7 @@ export function useNativeChatComposerHandle(
   const { disabled, setCaret } = pasteArgs
   const {
     insertTypedText,
+    replaceText,
     appendText: appendPlainText,
     acceptsText,
     insertPastedText,
@@ -160,6 +161,7 @@ export function useNativeChatComposerHandle(
       focus,
       resend,
       insertTypedText,
+      replaceText,
       insertPastedText: insertPastedTextOrFile,
       acceptsText,
       appendText,
@@ -176,6 +178,7 @@ export function useNativeChatComposerHandle(
       focus,
       resend,
       insertTypedText,
+      replaceText,
       insertPastedTextOrFile,
       acceptsText,
       appendText,

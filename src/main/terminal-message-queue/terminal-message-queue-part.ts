@@ -97,7 +97,7 @@ export class TerminalMessageQueuePart {
         sendPrompt: async (text) => {
           await sendAgentTurn({
             kind: 'terminal',
-            runtime: input,
+            input,
             handle: target.handle,
             turn: { purpose: 'queued-message', body: text, operationId: item.id }
           })

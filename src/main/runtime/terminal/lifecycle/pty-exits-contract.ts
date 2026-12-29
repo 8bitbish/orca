@@ -16,6 +16,3 @@ export type PtyExitsDeps = {
   messageQueue: Pick<TerminalMessageQueuePart, 'notePtyExit'>
   ending: PtyEnding
 }
-
-/** What the runtime service offers its callers from here. */
-export const PTY_EXITS_API = ['onPtyExit'] as const

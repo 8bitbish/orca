@@ -19,6 +19,7 @@ import {
   nativeChatRowRendersContent
 } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
 import { isNativeChatThoughtMarker } from '../../../../../../shared/native-chat-thought-marker'
+import { isNativeChatThought } from '#shared/native-chat/transcript/row-content/native-chat-narration'
 import { NativeChatReasoningRow } from '../reasoning/NativeChatReasoningRow'
 import { NativeChatAutomationResultRow } from '../../automation-run/NativeChatAutomationResultRow'
 import { NativeChatWaitEndedRow, NativeChatWaitRow } from '../../automation-run/NativeChatWaitRow'
@@ -103,6 +104,8 @@ export type MessageRowProps = {
   inAutomationTurn?: boolean
   /** Its turn changed an item, posted or otherwise did something others see. */
   inActingTurn?: boolean
+  /** In a quiet turn Find brings back, whose reply draws as stored. */
+  quietTurnFound?: boolean
   /** In a turn: whether this row holds the response's actions (its last words, else its last images). */
   endsResponse?: boolean
   latestResponse?: boolean
@@ -152,7 +155,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
   const content = deriveNativeChatRowContent(blocks)
   const { markdown, prose } = content
   const isUser = message.role === 'user'
-  const isReasoning = message.role === 'reasoning'
+  const isReasoning = isNativeChatThought(message)
   const isSystem = message.role === 'system'
   const providerFrame = blocks.find((block) => block.type === 'text' && block.providerFrame)
   const run = useNativeChatWorkRun(workRun, {
@@ -161,7 +164,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
   })
   const streamedMembers = useNativeChatWorkRunStreamed(workRun)
 
-  const { scrollToTop, returnToView } = useNativeChatRowNavigation(rowRef, onScrollMessageToTop)
+  const returnToView = useNativeChatRowNavigation(rowRef, onScrollMessageToTop)
 
   // Return after all hooks to preserve hook order when content disappears.
   // A thought with no text still draws its one line (`NativeChatReasoningRow`).
@@ -394,13 +397,12 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
     )
   }
 
-  if (isReasoning && run === undefined) {
+  if (isReasoning && !run?.blocks.length) {
     return (
       <div ref={rowRef}>
         <NativeChatReasoningRow
-          message={message}
+          thoughts={workRun ?? [message]}
           turnIsWorking={activeTurnIsWorking}
-          markdown={markdown}
         />
       </div>
     )
@@ -408,13 +410,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
 
   return (
     <NativeChatWorkRunStreamedContext.Provider value={streamedMembers}>
-      <NativeChatAssistantMessageRow
-        props={props}
-        content={content}
-        run={run}
-        rowRef={rowRef}
-        scrollToTop={scrollToTop}
-      />
+      <NativeChatAssistantMessageRow props={props} content={content} run={run} rowRef={rowRef} />
     </NativeChatWorkRunStreamedContext.Provider>
   )
 }

@@ -247,7 +247,9 @@ describe('Claude structured journal translation', () => {
     expect(assistant[0]?.body).toEqual({
       kind: 'message',
       role: 'assistant',
-      blocks: [{ type: 'text', text: numbers.join('\n') }]
+      blocks: [{ type: 'text', text: numbers.join('\n') }],
+      state: 'completed',
+      completedAt: expect.any(Number)
     })
     expect(providerFrameKinds(items)).toEqual([])
   })

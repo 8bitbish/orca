@@ -19,6 +19,7 @@ import { RUNTIME_CAPABILITIES } from '../../../../../shared/remote-runtime/proto
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcRequest } from '../../core'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
+import { noClientBrowserPages } from '../../testing/no-client-browser-pages.test-fixtures'
 import { MOBILE_RPC_METHOD_ALLOWLIST } from '../../server/runtime-rpc-mobile-method-allowlist'
 import { clearProofImageBitmaps } from '../../../../native-chat/proof-image-region'
 import {
@@ -53,7 +54,10 @@ function request(method: string, params: unknown): RpcRequest {
 
 function dispatcher(): RpcDispatcher {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the methods never read the runtime.
-  const runtime = { getRuntimeId: () => 'test-runtime' } as unknown as OrcaRuntimeService
+  const runtime = {
+    getRuntimeId: () => 'test-runtime',
+    parts: { browser: noClientBrowserPages }
+  } as unknown as OrcaRuntimeService
   return new RpcDispatcher({ runtime, methods: NATIVE_CHAT_PROOF_MEDIA_METHODS })
 }
 

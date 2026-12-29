@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcRequest } from '../../core'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
+import { noClientBrowserPages } from '../../testing/no-client-browser-pages.test-fixtures'
 import { MOBILE_RPC_METHOD_ALLOWLIST } from '../../server/runtime-rpc-mobile-method-allowlist'
 import { loadAllRpcMethods } from '../rpc-method-registry'
 import { NATIVE_CHAT_SLACK_METHODS } from './native-chat-slack'
@@ -29,7 +30,10 @@ function request(params: unknown): RpcRequest {
 
 function dispatcher(): RpcDispatcher {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the method never reads the runtime.
-  const runtime = { getRuntimeId: () => 'test-runtime' } as unknown as OrcaRuntimeService
+  const runtime = {
+    getRuntimeId: () => 'test-runtime',
+    parts: { browser: noClientBrowserPages }
+  } as unknown as OrcaRuntimeService
   return new RpcDispatcher({ runtime, methods: NATIVE_CHAT_SLACK_METHODS })
 }
 

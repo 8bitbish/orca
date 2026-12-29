@@ -9,9 +9,11 @@ import {
   nativeChatReasoningHeadline,
   type NativeChatReasoningHeadline
 } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-reasoning-row'
+import { deriveNativeChatRowContent } from '#shared/native-chat/transcript/row-content/native-chat-row-content'
 import { NativeChatReasoningBody } from './NativeChatReasoningDisclosure'
 import { NativeChatTimelineRightSlot } from '../events/native-chat-timeline-row'
 import { NativeChatToolRunIcon } from '../../tools/lines/NativeChatToolIcon'
+import { NativeChatShownPausesContext } from '../../conversation/turns/NativeChatLiveClock'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
 import {
   NativeChatThoughtTimingContext,
@@ -36,43 +38,57 @@ function translatedHeadline(
     : t('components.native-chat.reasoning', 'Reasoning')
 }
 
+/** The pause's time for its headline: the last second the live line showed, where this chat saw it. That
+ *  line stands still in a hidden window, so a thought that outran it keeps its own time, unless that holds a retry. */
+function pauseTimes(
+  { state, timestamp, completedAt }: NativeChatMessage,
+  { seconds: shownSeconds, heldUp }: { seconds?: number; heldUp?: boolean } = {}
+): Pick<NativeChatMessage, 'state' | 'completedAt' | 'timestamp'> {
+  const shownUntil = (timestamp ?? 0) + (shownSeconds ?? 0) * 1000
+  const outran = !heldUp && completedAt !== undefined && completedAt >= shownUntil + 2000
+  return shownSeconds === undefined || completedAt === undefined || outran
+    ? { state, timestamp, completedAt }
+    : { state, timestamp, completedAt: shownUntil }
+}
+
 export function NativeChatReasoningRow({
-  message,
-  markdown,
+  thoughts,
   turnIsWorking = false
 }: {
-  message: Pick<
-    NativeChatMessage,
-    'id' | 'role' | 'state' | 'completedAt' | 'timestamp' | 'journalRevision'
-  > &
-    Partial<Pick<NativeChatMessage, 'blocks'>>
-  markdown: string
+  /** One pause's thoughts, oldest first. */
+  thoughts: readonly NativeChatMessage[]
   /** The row's own turn (or subagent) is still running; an open row there has not ended. */
   turnIsWorking?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const newest = thoughts.at(-1)!
+  const shown = useContext(NativeChatShownPausesContext).get(newest.id)
   // Keyed like the live line, so a block opened while it streamed lands open, and windowing keeps it.
-  const disclosureKey = nativeChatReasoningDisclosureKey(message.id)
+  const disclosureKey = nativeChatReasoningDisclosureKey(thoughts[0]!.id)
   const disclosure = useNativeChatDisclosure(disclosureKey, false)
   // Held outside the collapsible body, so collapsing and reopening a streaming thought resumes its reveal.
   const heldReveals = useNativeChatHeldReveals(disclosureKey)
   const timing = useContext(NativeChatThoughtTimingContext)
-  const { blocks } = message
-  const isMarker = blocks !== undefined && isNativeChatThoughtMarker({ role: message.role, blocks })
-  if ((!markdown.trim() && !isMarker) || timing.merged.has(message.id)) {
+  const words = thoughts.map(({ blocks }) => deriveNativeChatRowContent(blocks).markdown)
+  const markdown = words.filter((text) => /\S/.test(text)).join('\n\n')
+  // With no words in the pause, its first thought that nothing else folded stands for it.
+  const marker = markdown
+    ? undefined
+    : thoughts.find((row) => isNativeChatThoughtMarker(row) && !timing.merged.has(row.id))
+  if (!markdown && !marker) {
     return null
   }
   const label = t('components.native-chat.reasoning', 'Reasoning')
   const headline = translatedHeadline(
     nativeChatReasoningHeadlineWithFallback(
-      nativeChatReasoningHeadline(message, { live: turnIsWorking }, t),
-      timing.seconds.get(message.id),
-      isMarker,
+      nativeChatReasoningHeadline(pauseTimes(newest, shown), { live: turnIsWorking }, t),
+      timing.seconds.get((marker ?? newest).id),
+      marker !== undefined,
       t
     ),
     t
   )
-  if (isMarker) {
+  if (marker) {
     // The provider recorded that it thought, not what: one line, nothing to open.
     return (
       <div
@@ -112,9 +128,9 @@ export function NativeChatReasoningRow({
             <NativeChatReasoningBody
               rowKey={disclosureKey}
               markdown={markdown}
-              streaming={turnIsWorking && message.state !== 'completed'}
-              growing={turnIsWorking && message.state === 'running'}
-              savedRevision={message.journalRevision}
+              streaming={turnIsWorking && newest.state !== 'completed'}
+              growing={turnIsWorking && newest.state === 'running'}
+              savedRevision={newest.journalRevision}
             />
           </NativeChatReplyRevealsContext.Provider>
         </CollapsibleContent>

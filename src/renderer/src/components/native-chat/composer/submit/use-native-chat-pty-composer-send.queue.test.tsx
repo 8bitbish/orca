@@ -43,6 +43,7 @@ function harness(draft: string, queue: NativeChatComposerQueue | null) {
         resolveTarget: () => ({ ptyId: 'pty-1', settings: null }),
         classifySend: () => 'chat',
         onOptimisticSend,
+        onCommandSent: vi.fn(),
         sessionOptionsSurface: null,
         terminalTabId: 'tab-1',
         trackPendingSend: vi.fn(),
