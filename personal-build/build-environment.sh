@@ -56,11 +56,19 @@ personal_build_check_update_zips() {
   return "$ok"
 }
 
-# True when the installed Orca's updater still reads upstream's feed (installs before v1.4.251-local):
-# "Restart to update" there downloads upstream's Lovecast-signed build, which Squirrel refuses.
+# True when the updater of the Orca at $1 (default: the installed one) still reads upstream's feed
+# (installs before v1.4.251-local): "Restart to update" there downloads upstream's Lovecast-signed
+# build, which Squirrel refuses. Checks app-update.yml and the URL compiled into the app, which
+# overrides it: v1.4.248-250 named the fork in the file and upstream in the code.
 personal_build_installed_reads_upstream_feed() {
-  local asar=/Applications/Orca.app/Contents/Resources/app.asar
-  [ -f "$asar" ] && LC_ALL=C command grep -qa 'stablyai/orca/releases' "$asar"
+  local resources="${1:-/Applications/Orca.app}/Contents/Resources" owner
+  if [ -f "$resources/app-update.yml" ]; then
+    owner=$(awk '$1 == "owner:" { print $2; exit }' "$resources/app-update.yml")
+    [ "$owner" = "${PERSONAL_BUILD_FORK%%/*}" ] || return 0
+  fi
+  # This script is packaged in app.asar too; the escaped dot keeps it from matching itself.
+  [ -f "$resources/app.asar" ] &&
+    LC_ALL=C command grep -qa 'github\.com/stablyai/orca/releases' "$resources/app.asar"
 }
 
 personal_build_use_pinned_pnpm() {
