@@ -31,6 +31,7 @@ export function useNativeChatTranscriptRows(
     turns: conversation ? turnRows : null,
     liveTurnKey: turnRows.liveTurnKey,
     thoughtTiming: turnRows.thoughtTiming,
+    saved,
     loadedMessageIds,
     taskListPredecessors
   }

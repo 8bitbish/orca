@@ -124,7 +124,7 @@ export const TERMINAL_MESSAGE_QUEUE_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: TerminalMessageQueueUnsubscribe,
     handler: async (params, ctx) => {
-      ctx.runtime.cleanupSubscription(subscriptionIdFor(ctx, params.subscriptionId))
+      ctx.runtime.parts.events.subscriptions.cleanup(subscriptionIdFor(ctx, params.subscriptionId))
       return { unsubscribed: true }
     }
   })

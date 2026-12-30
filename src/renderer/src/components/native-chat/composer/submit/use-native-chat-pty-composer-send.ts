@@ -1,4 +1,5 @@
 import { readNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
+import { recoverUnsentSlashDraft } from './recover-unsent-slash-draft'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
 import {
@@ -160,7 +161,7 @@ export function useNativeChatPtyComposerSend(
         return false
       }
       if (settlesReply) {
-        settleReplySend(args.draftScopeKey, replyTarget, sent)
+        settleDraftSend(args.draftScopeKey, replyTarget, classification, sent)
       }
       finishSend(args, keepDraft)
       return true
@@ -189,11 +190,14 @@ function sendNow(
   }
   let pendingId: string | undefined
   let pendingHandle: NativeChatSendHandle | null = null
+  let writeRefused = false
+  // Observed writes report a refusal; a slash send has no pending row, so its outcome must.
   const sendOptions =
-    args.agent === 'claude' && classification === 'chat'
+    args.agent === 'claude' || classification !== 'chat'
       ? {
           ...launchSendOptions,
           onWriteRejected: () => {
+            writeRefused = true
             // A retry can still be uncertain if only Enter failed. Let its outcome settle it once.
             if (pendingId && !(retry && pendingHandle?.outcome)) {
               args.optimisticSendOutcome?.reject(pendingId)
@@ -254,25 +258,38 @@ function sendNow(
   })
   // The launch draft's TUI line was consumed by this write either way.
   useAppStore.getState().clearNativeChatLaunchDraft(args.terminalTabId)
-  return { pendingHandle, pendingId }
+  return { pendingHandle, pendingId, writeRefused: () => writeRefused }
 }
 
-type SentPtyMessage = { pendingHandle: NativeChatSendHandle | null; pendingId: string | undefined }
+type SentPtyMessage = {
+  pendingHandle: NativeChatSendHandle | null
+  pendingId: string | undefined
+  writeRefused: () => boolean
+}
 
-// A shown message returns as "not sent → Edit" with its quote; without one, nothing returns the
-// text, so a rejected write at least puts the reply back.
-function settleReplySend(
+// A shown message returns as "not sent → Edit" with its quote; without one, an unsent message puts
+// the reply back, and an unsent slash send its whole draft too. Call before the box is cleared.
+function settleDraftSend(
   scopeKey: string,
   replyTarget: NativeChatReplyTarget | null,
+  classification: NativeChatSendClassification,
   sent: SentPtyMessage
 ): void {
-  if (!settleNativeChatReplySend(scopeKey, replyTarget?.id) || !replyTarget || sent.pendingId) {
+  const unshownReply =
+    settleNativeChatReplySend(scopeKey, replyTarget?.id) && !sent.pendingId ? replyTarget : null
+  const takenAt = nativeChatReplyCustody(scopeKey)
+  const restoreReply = (): void => {
+    if (unshownReply) {
+      restoreNativeChatReplyTarget(scopeKey, unshownReply, takenAt)
+    }
+  }
+  if (classification !== 'chat' && sent.pendingHandle) {
+    recoverUnsentSlashDraft(scopeKey, sent.pendingHandle, sent.writeRefused, restoreReply)
     return
   }
-  const takenAt = nativeChatReplyCustody(scopeKey)
   void sent.pendingHandle?.outcome?.then((outcome) => {
     if (outcome === 'not-submitted') {
-      restoreNativeChatReplyTarget(scopeKey, replyTarget, takenAt)
+      restoreReply()
     }
   })
 }

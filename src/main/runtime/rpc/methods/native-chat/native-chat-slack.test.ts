@@ -31,8 +31,7 @@ function request(params: unknown): RpcRequest {
 function dispatcher(): RpcDispatcher {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the method never reads the runtime.
   const runtime = {
-    getRuntimeId: () => 'test-runtime',
-    parts: { browser: noClientBrowserPages }
+    parts: { browser: noClientBrowserPages, host: { getRuntimeId: () => 'test-runtime' } }
   } as unknown as OrcaRuntimeService
   return new RpcDispatcher({ runtime, methods: NATIVE_CHAT_SLACK_METHODS })
 }

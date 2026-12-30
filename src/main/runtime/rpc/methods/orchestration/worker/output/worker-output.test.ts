@@ -47,10 +47,12 @@ describe('exact orchestration worker output', () => {
     runtime = {
       parts: {
         workers: { getExactWorkerProviderSession: vi.fn(() => providerSession) },
-        queries: { readTerminal }
-      },
-      getTerminalProcessIncarnation: vi.fn(() => 'pty:incarnation-1'),
-      getTerminalPaneKey: vi.fn(() => 'tab:worker')
+        queries: { readTerminal },
+        records: {
+          getTerminalProcessIncarnation: vi.fn(() => 'pty:incarnation-1'),
+          getTerminalPaneKey: vi.fn(() => 'tab:worker')
+        }
+      }
     } as unknown as OrcaRuntimeService
   })
 

@@ -73,6 +73,7 @@ import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-ses
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { refusingStructuredAgentSessionCreatesClosedFirst } from './creation/structured-agent-session-close-before-create'
 import * as queuedImages from './attachments/structured-agent-session-queued-image-capability'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 export const STRUCTURED_AGENT_SESSION_METHODS = [
   defineMethod({
@@ -82,7 +83,7 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
     // "Rewind to here"; phones offer it only where AGENT_SESSION_PHONE_REWIND_RUNTIME_CAPABILITY says so.
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: RewindParams,
-    handler: async (params, ctx) => {
+    handler: async (params, ctx): Promise<RpcResultByMethod['agentSession.rewind']> => {
       requireStructuredCapability(ctx)
       await ensureHostInstalled(ctx)
       return requireSessionHost(ctx, params.envelope.sessionId).mutations.rewind(
@@ -98,7 +99,7 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
     // File-checkpoint availability for "Rewind files too"; gated on AGENT_SESSION_REWIND_FILES_RUNTIME_CAPABILITY.
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: RewindCheckpointParams,
-    handler: async (params, ctx) => {
+    handler: async (params, ctx): Promise<RpcResultByMethod['agentSession.rewindCheckpoint']> => {
       requireStructuredCapability(ctx)
       await ensureHostInstalled(ctx)
       return requireSessionHost(ctx, params.sessionId).checkRewindCheckpoint(
@@ -162,7 +163,11 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
     handler: async (params, ctx) => {
       requireStructuredCapability(ctx)
       // A teammate sleeps their own list's chats in their agent's Home; the owner sleeps them all.
-      const list = callerListIn(ctx.runtime.bots.list(), params.workspaceId, ctx.callerScope)
+      const list = callerListIn(
+        ctx.runtime.parts.bots.records.list(),
+        params.workspaceId,
+        ctx.callerScope
+      )
       const member =
         list === 'host'
           ? undefined
@@ -179,9 +184,9 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
       if (installed) {
         return installed.sleepWorkspace(params.workspaceId, params.markAsleep, undefined, member)
       }
-      let store: Awaited<ReturnType<typeof ctx.runtime.openAgentSessionRecordStore>>
+      let store: Awaited<ReturnType<typeof ctx.runtime.parts.host.openAgentSessionRecordStore>>
       try {
-        store = await ctx.runtime.openAgentSessionRecordStore()
+        store = await ctx.runtime.parts.host.openAgentSessionRecordStore()
       } catch (error) {
         const appeared = getStructuredAgentSessionHost()
         if (appeared) {
@@ -223,7 +228,10 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
     share: SHARE_BY_SESSION,
     callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: FindParams,
-    handler: async ({ sessionId, ...input }, ctx) => {
+    handler: async (
+      { sessionId, ...input },
+      ctx
+    ): Promise<RpcResultByMethod['agentSession.find']> => {
       const host = await requireInstalledHost(ctx, sessionId)
       const { findInStructuredAgentSession } =
         await import('../../../../native-chat/transcript-find/structured-agent-session-find')
@@ -241,7 +249,7 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
     share: SHARE_BY_SESSION,
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: HistoryParams,
-    handler: async (params, ctx) => {
+    handler: async (params, ctx): Promise<RpcResultByMethod['agentSession.history']> => {
       const host = await requireInstalledHost(ctx, params.sessionId)
       const readsCurrentRequests = clientReadsCurrentRequests(ctx)
       const scope = ctx.clientKind === 'mobile' && readsCurrentRequests ? 'own-agent' : undefined
@@ -270,11 +278,11 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
       requireStructuredCleanupHost(ctx)
       const base = subscriptionBaseFor(ctx, params.sessionId)
       if (params.subscriptionId) {
-        ctx.runtime.cleanupSubscription(`${base}:${params.subscriptionId}`)
+        ctx.runtime.parts.events.subscriptions.cleanup(`${base}:${params.subscriptionId}`)
         return { unsubscribed: true }
       }
-      ctx.runtime.cleanupSubscription(base)
-      ctx.runtime.cleanupSubscriptionsByPrefix(`${base}:`)
+      ctx.runtime.parts.events.subscriptions.cleanup(base)
+      ctx.runtime.parts.events.subscriptions.cleanupByPrefix(`${base}:`)
       return { unsubscribed: true }
     }
   }),

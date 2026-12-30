@@ -10,7 +10,7 @@ import {
   TERMINAL_MESSAGE_QUEUE_UNSUBSCRIBE_RUNTIME_CAPABILITY
 } from '../../../../../shared/terminal-message-queue-capability'
 import { TerminalMessageQueueHost } from '../../../../terminal-message-queue/terminal-message-queue-host'
-import { createSubscriptionRegistryDouble } from '../../testing/subscription-registry-test-double'
+import { RuntimeSubscriptionRegistry } from '../../../client/runtime-subscription-registry'
 import { loadAllRpcMethods } from '../rpc-method-registry'
 import { TERMINAL_MESSAGE_QUEUE_METHODS } from './terminal-message-queue'
 
@@ -53,12 +53,15 @@ function createDispatcher() {
     ],
     subscribe: () => () => {}
   })
-  const registry = createSubscriptionRegistryDouble()
+  const registry = new RuntimeSubscriptionRegistry()
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: these methods read only the queue host, the runtime id and the subscription registry.
   const runtime = {
-    getRuntimeId: () => 'test-runtime',
-    parts: { browser: noClientBrowserPages, messageQueue: { queue: host } },
-    ...registry
+    parts: {
+      host: { getRuntimeId: () => 'test-runtime' },
+      browser: noClientBrowserPages,
+      messageQueue: { queue: host },
+      events: { subscriptions: registry }
+    }
   } as unknown as OrcaRuntimeService
   let liveListeners = 0
   const subscribe = host.subscribe.bind(host)
@@ -218,7 +221,7 @@ describe('terminalMessageQueue RPC', () => {
     await open(dispatcher, 'frame-c', 'socket-2')
     expect(liveListeners()).toBe(3)
 
-    registry.cleanupSubscriptionsForConnection('socket-1')
+    registry.cleanupForConnection('socket-1')
     expect(liveListeners()).toBe(1)
   })
 
