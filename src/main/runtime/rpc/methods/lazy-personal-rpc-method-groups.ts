@@ -21,7 +21,6 @@ export async function loadNativeChatMethods() {
 export const LAZY_PERSONAL_RPC_METHOD_GROUPS = [
   group(
     ['terminalMessageQueue.'],
-    async () => (await import('./terminal/terminal-message-queue')).TERMINAL_MESSAGE_QUEUE_METHODS,
-    { streamingNames: ['terminalMessageQueue.subscribe'] }
+    async () => (await import('./terminal/terminal-message-queue')).TERMINAL_MESSAGE_QUEUE_METHODS
   )
 ] as const satisfies readonly LazyRpcMethodGroup[]

@@ -2,7 +2,8 @@ import {
   detectTerminalComposerDraft,
   detectTerminalComposerPrompt,
   readTerminalComposerTypedText,
-  type TerminalComposerDraft
+  type TerminalComposerDraft,
+  type TerminalPaneColumns
 } from '../../../shared/terminal/input/terminal-composer-draft'
 import {
   detectHiddenCursorMiniMaxCodeDraft,
@@ -28,7 +29,11 @@ type ProjectedTerminalRows = RuntimeTerminalComposerRead & {
 
 type TerminalProjectionEmulator = Pick<
   HeadlessEmulator,
-  'getBufferTailRows' | 'getVisibleRows' | 'getVisibleBufferRange' | 'getCursorLineContext'
+  | 'getBufferTailRows'
+  | 'getVisibleRows'
+  | 'getVisibleRowBesidePane'
+  | 'getVisibleBufferRange'
+  | 'getCursorLineContext'
 >
 
 /** What the projection masks out of the screen, and how a read reports it. A dim suggestion is the
@@ -40,20 +45,22 @@ function projectComposer(
   region: TerminalComposerDraft | null
   read: RuntimeTerminalComposerRead
   composerDraft?: string
+  pane: TerminalPaneColumns | undefined
 } {
   const context = emulator.getCursorLineContext(undefined, options)
+  const pane = context?.paneColumns
   const region = detectTerminalComposerDraft(context) ?? detectHiddenCursorMiniMaxCodeDraft(context)
   if (region) {
     // Null means the typed text could not be verified, so report it as painted; '' means none was typed.
     // A projection has no agent, so MiniMax Code's editor is known by its rules around the `›` row.
     const typed =
       readMiniMaxCodeComposerDraft(context) ?? readTerminalComposerTypedText(context) ?? region.text
-    return { region, read: typed ? { draft: typed } : {}, composerDraft: region.text }
+    return { region, read: typed ? { draft: typed } : {}, composerDraft: region.text, pane }
   }
   const prompt = detectTerminalComposerPrompt(context)
   return prompt?.suggestion
-    ? { region: prompt, read: { suggestion: prompt.suggestion } }
-    : { region: null, read: {} }
+    ? { region: prompt, read: { suggestion: prompt.suggestion }, pane }
+    : { region: null, read: {}, pane }
 }
 
 export function projectTerminalRows(
@@ -94,14 +101,14 @@ export function projectTerminalTailLines(
   emulator: TerminalProjectionEmulator,
   limit: number
 ): ProjectedTerminalRows {
-  const { region, read } = projectComposer(emulator)
+  const { region, read, pane } = projectComposer(emulator)
   const range = region ? emulator.getVisibleBufferRange() : null
   const visibleCount =
     range && range.endExclusive === range.totalLength ? range.endExclusive - range.start : 0
   // At the bottom the viewport is already the tail's suffix. Include it all before filtering blanks.
   const tail = emulator.getBufferTailRows(limit >= visibleCount ? limit : visibleCount)
   if (region && visibleCount > 0) {
-    blankComposerRows(tail, region, tail.length - visibleCount)
+    blankComposerRows(emulator, tail, region, pane, tail.length - visibleCount)
   }
   return {
     ...projectTerminalRows(tail, limit),
@@ -114,9 +121,9 @@ export function projectTerminalVisibleLines(
   options?: TerminalGridReadOptions
 ): ProjectedTerminalRows & { composerDraft?: string } {
   const visible = emulator.getVisibleRows(options)
-  const { region, read, composerDraft } = projectComposer(emulator, options)
+  const { region, read, composerDraft, pane } = projectComposer(emulator, options)
   if (region) {
-    blankComposerRows(visible, region)
+    blankComposerRows(emulator, visible, region, pane)
   }
   return {
     ...projectTerminalRows(visible),
@@ -126,16 +133,18 @@ export function projectTerminalVisibleLines(
 }
 
 function blankComposerRows(
+  emulator: TerminalProjectionEmulator,
   rows: HeadlessTerminalRow[],
   draft: TerminalComposerDraft,
+  pane: TerminalPaneColumns | undefined,
   start = 0
 ): void {
-  rows[start + draft.promptRow] = {
-    text: draft.promptGlyph,
-    metadata: { wrapped: false, trailingSpaces: 0 }
-  }
-  for (let row = draft.promptRow + 1; row <= draft.endRow; row += 1) {
-    rows[start + row] = { text: '', metadata: { wrapped: false, trailingSpaces: 0 } }
+  for (let row = draft.promptRow; row <= draft.endRow; row += 1) {
+    const text = row === draft.promptRow ? draft.promptGlyph : ''
+    rows[start + row] = {
+      text: pane ? emulator.getVisibleRowBesidePane(row, pane, text) : text,
+      metadata: { wrapped: false, trailingSpaces: 0 }
+    }
   }
 }
 

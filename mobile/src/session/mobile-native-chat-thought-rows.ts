@@ -4,10 +4,7 @@
 
 import { agentJournalItemSubagentId } from '../../../src/shared/agent-session/journal/agent-session-journal-producer'
 import { isNativeChatThoughtMarker } from '../../../src/shared/native-chat-thought-marker'
-import {
-  nativeChatReasoningHeadline,
-  nativeChatReasoningHeadlineText
-} from '../../../src/shared/native-chat/transcript/row-content/native-chat-reasoning-row'
+import { nativeChatReasoningHeadline } from '../../../src/shared/native-chat/transcript/row-content/native-chat-reasoning-row'
 import type { NativeChatMessage } from '../../../src/shared/native-chat/native-chat-types'
 
 /** The end a transcript-read duration implies, for a reasoning row the journal did not time. */
@@ -82,5 +79,5 @@ export function mobileNativeChatThoughtMarkerLabel(
     return 'Thinking…'
   }
   const headline = nativeChatReasoningHeadline(message, { live: false })
-  return headline.kind === 'reasoning' ? 'Thought' : nativeChatReasoningHeadlineText(headline)
+  return headline.kind === 'thoughtFor' ? `Thought for ${headline.duration}` : 'Thought'
 }
