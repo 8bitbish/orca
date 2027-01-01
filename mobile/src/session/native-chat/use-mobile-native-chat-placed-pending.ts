@@ -2,11 +2,11 @@ import { useMemo } from 'react'
 import {
   nativeChatPendingSendPlacement,
   type NativeChatPendingSend
-} from '../../../../src/shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
+} from '#shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
 
 /** Marks each pending echo active or queued against the turn that was working when it was sent. */
 export function useMobileNativeChatPlacedPending<
-  T extends Pick<NativeChatPendingSend, 'queuedDuringWorkingEpoch'>
+  T extends Pick<NativeChatPendingSend, 'queuedDuringWorkingEpoch' | 'delivery'>
 >(
   pending: readonly T[],
   workingEpoch: number | null | undefined
@@ -17,7 +17,10 @@ export function useMobileNativeChatPlacedPending<
     () =>
       pending.map((entry) => ({
         ...entry,
-        pendingSend: nativeChatPendingSendPlacement(entry, workingEpoch)
+        pendingSend:
+          entry.delivery === 'rejected'
+            ? ('queued' as const)
+            : nativeChatPendingSendPlacement(entry, workingEpoch)
       })),
     [pending, workingEpoch]
   )

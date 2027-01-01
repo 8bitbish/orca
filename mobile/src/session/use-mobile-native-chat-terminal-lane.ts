@@ -24,7 +24,7 @@ export function useMobileNativeChatTerminalLane(
   host: MobileNativeChatTerminalLaneHostArgs,
   session: MobileNativeChatSession,
   chat: Pick<TerminalQueueArgs, 'resolution'> & {
-    drafts: Pick<TerminalQueueArgs, 'captureSendOrigin' | 'acceptSend' | 'clearDraftForSend'> & {
+    drafts: Pick<TerminalQueueArgs, 'captureSendOrigin' | 'showSend' | 'clearDraftForSend'> & {
       setText: TerminalQueueArgs['setComposerText']
     }
   }

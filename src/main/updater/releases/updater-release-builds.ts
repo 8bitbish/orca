@@ -8,7 +8,7 @@ import {
   sortReleaseBuildsNewestFirst,
   type ReleaseBuild,
   type ReleaseChannel
-} from '../../../shared/updater/release-channel'
+} from '#shared/updater/release-channel'
 import { getMainHttpClient } from '../../network/http-client'
 import {
   getGhRateLimitBlockedUntilMs,
@@ -99,7 +99,7 @@ function getUpdaterRepoForChannel(channel: ReleaseChannel): string {
   return hasDedicatedReleaseRepo(channel) ? getReleaseRepoForChannel(channel) : UPDATER_RELEASE_REPO
 }
 
-export function getReleaseDownloadUrlForRepo(repo: string, tag: string): string {
+function getReleaseDownloadUrlForRepo(repo: string, tag: string): string {
   return `https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}`
 }
 
@@ -260,7 +260,7 @@ export async function listMainRepoReleaseBuildsUntil(
   return builds
 }
 
-export type ResolvedTargetBuild = {
+type ResolvedTargetBuild = {
   tag: string
   version: string
   feedUrl: string

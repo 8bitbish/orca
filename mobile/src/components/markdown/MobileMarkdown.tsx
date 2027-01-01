@@ -1,5 +1,6 @@
 import { memo, useContext, useMemo, type ReactNode, type RefObject } from 'react'
-import { View, type ScrollViewInstance } from 'react-native'
+import type { RootContent } from 'mdast'
+import { View, type HostInstance, type ScrollViewInstance } from 'react-native'
 import {
   markdownTonesSheet,
   scaledMarkdownText,
@@ -19,7 +20,7 @@ import {
 } from './mobile-markdown-text'
 import { MobileMarkdownRemoteImage } from './blocks/MobileMarkdownRemoteImage'
 import { MobileMarkdownRemoteImageGate } from './blocks/MobileMarkdownRemoteImageGate'
-import { classifyRemoteChatImageUrl } from '../../../../src/shared/native-chat/media/remote-chat-image-url'
+import { classifyRemoteChatImageUrl } from '#shared/native-chat/media/remote-chat-image-url'
 import { MarkdownTextContext } from './mobile-markdown-text-setup'
 import { MarkdownLinkHandlerContext } from './links/markdown-link-handler'
 import { useMobileMarkdownTree } from './parsing/use-mobile-markdown-tree'
@@ -35,7 +36,7 @@ import {
   MobileMarkdownLinksContext,
   useNativeChatFileLinkExistsFrom
 } from './links/mobile-markdown-links-context'
-import type { NativeChatVisualDirective } from '../../../../src/shared/native-chat/visuals/native-chat-visual-directive'
+import type { NativeChatVisualDirective } from '#shared/native-chat/visuals/native-chat-visual-directive'
 import { type } from '../../theme/mobile-theme'
 import { useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
@@ -92,7 +93,11 @@ type Props = {
   /** The scroll view the text is drawn in: in-page links (`#install`) scroll it to their heading. */
   scrollView?: RefObject<ScrollViewInstance | null>
   initialAnchor?: RefObject<PendingHeading | undefined>
+  /** Filled with the blocks drawn, for a reader that tells its place by them. */
+  blockViews?: RefObject<MarkdownBlockViews>
 }
+
+export type MarkdownBlockViews = Map<RootContent, HostInstance>
 
 /** Opt-in auto-loading for GitHub PR/issue text surfaces. */
 function remoteImageRender(imageUrls?: Record<string, string>): MarkdownImageRender {
@@ -148,7 +153,8 @@ function MobileMarkdownContent({
   tone: toneName = 'default',
   slackMentions = false,
   scrollView,
-  initialAnchor
+  initialAnchor,
+  blockViews
 }: Props) {
   const renderers = useContext(MobileMarkdownRenderersContext)
   const styles = useThemedStyles(ramp === 'chat' ? chatStylesSheet : stylesSheet)
@@ -239,7 +245,18 @@ function MobileMarkdownContent({
     renderFence: renderers.renderFence,
     renderLink: renderers.renderLink,
     headingRef: anchors.headingRef,
-    onOpenAnchor: anchors.onOpenAnchor
+    onOpenAnchor: anchors.onOpenAnchor,
+    blockRef:
+      blockViews &&
+      ((node) => (view) => {
+        if (!view) {
+          return
+        }
+        blockViews.current.set(node, view)
+        return () => {
+          blockViews.current.delete(node)
+        }
+      })
   }
   // Native-chat range selection is set on each block; nested inline spans inherit it.
   return (

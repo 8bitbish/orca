@@ -13,15 +13,12 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type HostInstance } from
 import { radii, spacing, typography, pressedStyle } from '../../theme/mobile-theme'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import { hexToRgb, mix, rgbaToHex } from '../../../../src/shared/color/rgba-contrast'
+import { hexToRgb, mix, rgbaToHex } from '#shared/color/rgba-contrast'
 import {
   readableMermaidLabels,
   standaloneMermaidSvg
-} from '../../../../src/shared/document-preview/mermaid-diagram'
-import {
-  readSvgIntrinsicSize,
-  svgMarkupDataUri
-} from '../../../../src/shared/file-preview/svg-document'
+} from '#shared/document-preview/mermaid-diagram'
+import { readSvgIntrinsicSize, svgMarkupDataUri } from '#shared/file-preview/svg-document'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { MobileImageViewer } from '../../files/media/presentation/MobileImageViewer'
 import { MobileDiagramHeader } from '../MobileDiagramHeader'

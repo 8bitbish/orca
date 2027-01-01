@@ -4,10 +4,7 @@ import type { NativeChatMessage } from '../../../src/shared/native-chat/native-c
 import type { TerminalQueuedMessage } from '../../../src/shared/terminal-message-queue-contract'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import type { MobileNativeChatResolution } from './native-chat/conversation/mobile-native-chat-eligibility'
-import type {
-  MobileNativeChatAcceptSend,
-  MobileNativeChatSendOrigin
-} from './native-chat/transcript/sending/mobile-native-chat-pending-echo'
+import type { MobileNativeChatSendOrigin } from './native-chat/transcript/sending/mobile-native-chat-pending-echo'
 import { mobileQueueOrphanReachedTranscript } from './mobile-terminal-message-queue-orphans'
 import {
   queuedImagesWithPreviews,
@@ -38,7 +35,12 @@ export function useMobileNativeChatTerminalQueue(args: {
   scopeKey: string | null
   messages: readonly NativeChatMessage[]
   captureSendOrigin: (text: string) => MobileNativeChatSendOrigin | null
-  acceptSend: MobileNativeChatAcceptSend
+  showSend: (
+    id: string,
+    origin: MobileNativeChatSendOrigin,
+    text: string,
+    images?: string[]
+  ) => void
   clearDraftForSend: (origin: MobileNativeChatSendOrigin, text: string) => void
   setComposerText: Dispatch<SetStateAction<string>>
   onSendError: (message: string) => void
@@ -85,7 +87,8 @@ export function useMobileNativeChatTerminalQueue(args: {
       return
     }
     // It opens the next turn, so the reply below answers it: never the queued-while-working tier.
-    latest.current.acceptSend(origin, item.text, previews.length > 0 ? previews : undefined)
+    const images = previews.length > 0 ? previews : undefined
+    latest.current.showSend(`queued-${item.id}`, origin, item.text, images)
   }, [])
 
   const queue = useMobileNativeChatMessageQueue({

@@ -160,6 +160,7 @@ export function NativeChatResolvedView({
     paneKey,
     agent,
     sessionId,
+    turnEpoch,
     transcriptPath,
     targetPtyId,
     composerRef,
@@ -380,6 +381,7 @@ export function NativeChatResolvedView({
                 optimisticSendOutcome={{
                   reject: delivery.reject,
                   holdUnconfirmed: delivery.holdUnconfirmed,
+                  holdUnanswered: delivery.holdUnanswered,
                   returnToComposer: delivery.returnToComposer
                 }}
                 onSlashCommand={onSlashCommand}

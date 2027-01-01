@@ -1,4 +1,4 @@
-import { asyncQuestionSourceScope } from '../../../../src/shared/native-chat/input/native-chat-ask'
+import { asyncQuestionSourceScope } from '#shared/native-chat/input/native-chat-ask'
 import { useLayoutEffect, useRef, type MutableRefObject } from 'react'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { ConnectionState } from '../../transport/connection/connection-state'
@@ -107,7 +107,9 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     readSeededLaunchDraftSeed,
     clearDraftForSend,
     restoreRejectedDraft,
-    acceptSend,
+    showSend,
+    refuseSend,
+    withdrawSend,
     holdUnconfirmedSend
   } = useMobileNativeChatDrafts({
     hostId,
@@ -128,7 +130,7 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
   // Only a terminal-backed chat has a host queue.
   const { terminalQueue } = useMobileNativeChatTerminalLane(args, nativeChatSession, {
     resolution: activeChatStructured ? null : activeChatResolution,
-    drafts: { captureSendOrigin, acceptSend, clearDraftForSend, setText: setChatComposerText }
+    drafts: { captureSendOrigin, showSend, clearDraftForSend, setText: setChatComposerText }
   })
 
   // Require both input lease and live connection; remembered-only agents may now be shells and must never receive chat writes.
@@ -204,10 +206,13 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     commandSendRef: recordSessionOptionCommandRef,
     captureSendOrigin,
     workingEpoch,
+    status: nativeChatStatus,
     readSeededLaunchDraftSeed,
     clearDraftForSend,
     restoreRejectedDraft,
-    acceptSend,
+    showSend,
+    refuseSend,
+    withdrawSend,
     holdUnconfirmedSend,
     onSendError,
     queueSubmit: terminalQueue.queue.active ? terminalQueue.queue.submit : null
@@ -281,6 +286,7 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     setChatComposerText,
     getChatComposerEditGeneration,
     chatPending: placedChatPending,
+    withdrawChatSend: withdrawSend,
     chatImagePreviewsByMessageId: activeChatStructured
       ? structuredNativeChat.imagePreviewsByMessageId
       : chatImagePreviewsByMessageId,

@@ -54,7 +54,8 @@ describe('useMobileNativeChatQueuedMessageSend', () => {
     notifyForeground: () => {},
     close: () => {}
   }
-  const acceptSend = vi.fn()
+  const showSend = vi.fn()
+  const refuseSend = vi.fn()
   const captureSendOrigin = vi.fn(() => origin)
   const clearDraftForSend = vi.fn()
   const restoreRejectedDraft = vi.fn()
@@ -74,7 +75,9 @@ describe('useMobileNativeChatQueuedMessageSend', () => {
         readSeededLaunchDraftSeed: () => null,
         clearDraftForSend,
         restoreRejectedDraft,
-        acceptSend,
+        showSend,
+        refuseSend,
+        withdrawSend: vi.fn(),
         holdUnconfirmedSend: vi.fn(),
         onSendError,
         queueSubmit: queue,
@@ -100,7 +103,8 @@ describe('useMobileNativeChatQueuedMessageSend', () => {
       sendWithOutcome,
       clearInputWrite,
       heal,
-      acceptSend,
+      showSend,
+      refuseSend,
       clearDraftForSend,
       restoreRejectedDraft,
       onSendError,
@@ -127,7 +131,7 @@ describe('useMobileNativeChatQueuedMessageSend', () => {
     expect(sendWithOutcome).not.toHaveBeenCalled()
     expect(clearInputWrite).not.toHaveBeenCalled()
     expect(heal).not.toHaveBeenCalled()
-    expect(acceptSend).not.toHaveBeenCalled()
+    expect(showSend).not.toHaveBeenCalled()
     expect(restoreRejectedDraft).not.toHaveBeenCalled()
   })
 
@@ -138,7 +142,7 @@ describe('useMobileNativeChatQueuedMessageSend', () => {
     expect(queueSubmit).toHaveBeenCalledTimes(1)
     expect(sendWithOutcome).toHaveBeenCalledTimes(1)
     expect(sendWithOutcome.mock.calls[0]![0]).toMatchObject({ terminal: 'term', text: 'hello' })
-    expect(acceptSend).toHaveBeenCalledWith(origin, 'hello', undefined)
+    expect(showSend).toHaveBeenCalledWith(expect.any(String), origin, 'hello', undefined)
     expect(restoreRejectedDraft).not.toHaveBeenCalled()
   })
 
@@ -154,7 +158,7 @@ describe('useMobileNativeChatQueuedMessageSend', () => {
     mount(queueSubmit)
     expect(await send('maybe queued')).toBe(false)
     expect(sendWithOutcome).not.toHaveBeenCalled()
-    expect(restoreRejectedDraft).toHaveBeenCalledWith(origin, 'maybe queued')
+    expect(restoreRejectedDraft).toHaveBeenCalledWith(origin, 'maybe queued', { skillOrigin: null })
     expect(onSendError).toHaveBeenCalledWith('Queue unconfirmed — check the queue before resending')
   })
 
@@ -163,16 +167,18 @@ describe('useMobileNativeChatQueuedMessageSend', () => {
     mount(queueSubmit)
     expect(await send('one more')).toBe(false)
     expect(sendWithOutcome).not.toHaveBeenCalled()
-    expect(restoreRejectedDraft).toHaveBeenCalledWith(origin, 'one more')
+    expect(restoreRejectedDraft).toHaveBeenCalledWith(origin, 'one more', { skillOrigin: null })
     expect(onSendError).toHaveBeenCalledWith('Message not sent (queue is full)')
   })
 
-  it('puts the draft back when the direct send that follows cannot heal the input', async () => {
+  it('keeps the words in the chat when the direct send that follows cannot heal the input', async () => {
     queueSubmit.mockResolvedValue('direct')
     heal.mockResolvedValue(false)
     mount(queueSubmit)
     expect(await send('hello')).toBe(false)
-    expect(restoreRejectedDraft).toHaveBeenCalledWith(origin, 'hello')
+    expect(showSend).toHaveBeenCalledWith(expect.any(String), origin, 'hello', undefined)
+    expect(refuseSend).toHaveBeenCalledWith(showSend.mock.calls[0]![0], expect.anything())
+    expect(sendWithOutcome).not.toHaveBeenCalled()
   })
 
   it('keeps slash commands off the queue', async () => {
@@ -188,6 +194,6 @@ describe('useMobileNativeChatQueuedMessageSend', () => {
     expect(queueSubmit).not.toHaveBeenCalled()
     expect(clearDraftForSend).toHaveBeenCalledTimes(1)
     expect(sendWithOutcome).toHaveBeenCalledTimes(1)
-    expect(acceptSend).toHaveBeenCalledWith(origin, 'hello', undefined)
+    expect(showSend).toHaveBeenCalledWith(expect.any(String), origin, 'hello', undefined)
   })
 })

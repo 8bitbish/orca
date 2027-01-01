@@ -11,6 +11,7 @@ const sendNativeChatMessage = vi.fn((..._args: unknown[]) => ({
 
 vi.mock('../../session/terminal/send/native-chat-runtime-send', () => ({
   sendNativeChatMessage: (...args: unknown[]) => sendNativeChatMessage(...args),
+  backendChatDelivery: () => undefined,
   sendNativeChatTypedCommand: vi.fn(),
   submitNativeChatPrompt: vi.fn()
 }))

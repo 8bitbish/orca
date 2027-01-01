@@ -1,7 +1,7 @@
 import { MobileNativeChatLiveSheetProvider } from './input/live-rail/mobile-native-chat-live-sheet-context'
 import { MobileNativeChatLaunchedTasksProvider } from './transcript/tool-results/mobile-native-chat-launched-tasks'
 import type { ChatAccountSignIn } from '../../accounts/sign-in/use-chat-account-sign-in'
-import { slackPeopleOf } from '../../../../src/shared/connectors/slack-mention-tokens'
+import { chatPeopleSeed, slackPeopleOf } from '#shared/connectors/slack-mention-tokens'
 import { MobileQueuedMessageComposerContext } from './input/queued-messages/mobile-queued-message-composer-context'
 import { MobileMarkdownSlackPeopleContext } from '../../components/markdown/parsing/mobile-markdown-mentions'
 import { useCallback, useContext, useLayoutEffect, useMemo, useRef } from 'react'
@@ -126,7 +126,8 @@ export function MobileNativeChatOverlayContent({
     session.messages,
     controller.nativeChatItemSource
   )
-  const slackPeople = useMemo(() => slackPeopleOf(session.messages), [session.messages])
+  const seed = useMemo(() => chatPeopleSeed(session.askers), [session.askers])
+  const slackPeople = useMemo(() => slackPeopleOf(session.messages, seed), [session.messages, seed])
   const folded = useMobileNativeChatProjection(
     fullContent.messages,
     agent,
@@ -210,6 +211,13 @@ export function MobileNativeChatOverlayContent({
   const host = { hostId, client: imageSource?.client ?? null, connState }
   const accounts = useMobileChatAccountSheets(agent, host, usageLimit, onOpenAccounts, onToast)
   const cliUpdate = useMobileChatCliUpdate({ client: imageSource?.client ?? null, connState })
+  const backgroundWork = controller.nativeChatBackgroundTasks?.view.holdsWork === true
+  const { client = null, worktreeId } = imageSource ?? {}
+  const connected = connState === 'connected'
+  const modelCli = useMemo(
+    () => (hostId && worktreeId ? { client, hostId, worktreeId, connected } : null),
+    [client, hostId, worktreeId, connected]
+  )
   const noticeView = useMemo(
     () => ({
       hostName,
@@ -222,6 +230,8 @@ export function MobileNativeChatOverlayContent({
       ...(onToast ? { toast: onToast } : {}),
       ...(accountSignIn ? { accountSignIn } : {}),
       ...(cliUpdate ? { cliUpdate } : {}),
+      backgroundWork,
+      modelCli,
       ...(continuation
         ? {
             continuation: {
@@ -246,7 +256,9 @@ export function MobileNativeChatOverlayContent({
       accounts.links,
       onToast,
       accountSignIn,
-      cliUpdate
+      cliUpdate,
+      backgroundWork,
+      modelCli
     ]
   )
   const continueFailed = sendErrorMessage === null && continuation?.failed === true
@@ -274,6 +286,7 @@ export function MobileNativeChatOverlayContent({
                       status={session.status}
                       error={session.error}
                       readFailedFinally={session.readFailedFinally === true}
+                      onRetryRead={session.retryRead}
                       clearing={session.clearing === true}
                       agent={controller.nativeChatAgent}
                       sessionLive={controller.nativeChatSessionLive}
@@ -333,6 +346,7 @@ export function MobileNativeChatOverlayContent({
                       getSendCompletionGeneration={getSendCompletionGeneration}
                       getComposerEditGeneration={controller.getChatComposerEditGeneration}
                       pending={controller.chatPending}
+                      onWithdrawPending={controller.withdrawChatSend}
                       imagePreviewsByMessageId={controller.chatImagePreviewsByMessageId}
                       composerScopeKey={controller.chatComposerScopeKey}
                       draftKey={controller.chatDraftKey}

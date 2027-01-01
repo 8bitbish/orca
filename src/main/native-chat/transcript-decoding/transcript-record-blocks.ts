@@ -2,18 +2,18 @@ import type {
   NativeChatBlock,
   NativeChatImageRefBlock,
   NativeChatToolResultBlock
-} from '../../../shared/native-chat/native-chat-types'
+} from '#shared/native-chat/native-chat-types'
 import { imageSourcePathFromText } from '#shared/native-chat/transcript/images/native-chat-image-transcript-markers'
 import { asRecord } from '../../ai-vault/parsing/session-record-fields'
-import { extractString } from '../../../shared/text/trimmed-string'
-import { nativeChatThoughtMarkerBlocks } from '../../../shared/native-chat-thought-marker'
+import { extractString } from '#shared/text/trimmed-string'
+import { nativeChatThoughtMarkerBlocks } from '#shared/native-chat-thought-marker'
 import {
   isClaudeToolUseContent,
   isClaudeToolResultContent,
   claudeToolReferenceName,
   claudeToolResultText,
   claudeToolResultFailed
-} from '../../../shared/agent-hook-listener/providers/claude/transcripts/claude-tool-content'
+} from '#shared/agent-hook-listener/providers/claude/transcripts/claude-tool-content'
 
 /** Content whitespace is meaningful to Markdown and copied tool output. */
 function contentString(value: unknown): string | null {

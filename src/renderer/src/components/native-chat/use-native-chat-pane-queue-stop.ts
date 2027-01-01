@@ -1,7 +1,8 @@
-import { useCallback, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import type { NativeChatInteractiveSend } from './session/terminal/send/use-native-chat-interactive-send'
+import { backendChatDelivery } from './session/terminal/send/native-chat-runtime-send'
 import { useNativeChatPaneMessageQueue } from './use-native-chat-pane-message-queue'
 
 /** The pane's host-side message queue and the Stop that respects it. */
@@ -9,6 +10,7 @@ export function useNativeChatPaneQueueStop(args: {
   paneKey: string
   agent: AgentType
   sessionId: string | null
+  turnEpoch: number | null
   transcriptPath?: string | null
   targetPtyId: string | null
   composerRef: RefObject<NativeChatComposerHandle | null>
@@ -18,6 +20,7 @@ export function useNativeChatPaneQueueStop(args: {
   setWorkingInterrupted: (interrupted: boolean) => void
 }): { messageQueue: ReturnType<typeof useNativeChatPaneMessageQueue>; stopAgent: () => void } {
   const { appendDeliveredEcho, clear, interactiveSend, setWorkingInterrupted } = args
+  const { paneKey, sessionId, targetPtyId, turnEpoch } = args
   const onDelivered = useCallback(
     (text: string, imagePaths: string[]) => {
       setWorkingInterrupted(false)
@@ -27,6 +30,13 @@ export function useNativeChatPaneQueueStop(args: {
   )
   const messageQueue = useNativeChatPaneMessageQueue({ ...args, onDelivered })
   const stopQueue = messageQueue.stop
+  const stopRequest = useRef(0)
+  useLayoutEffect(
+    () => () => {
+      stopRequest.current++
+    },
+    [paneKey, targetPtyId, sessionId, turnEpoch]
+  )
   const stopAgent = useCallback(() => {
     setWorkingInterrupted(true)
     // Why: Stop after a submitted turn drops the delayed-write handle once it
@@ -39,7 +49,18 @@ export function useNativeChatPaneQueueStop(args: {
       interactiveSend.cancelPending()
       return
     }
-    interactiveSend.cancel()
-  }, [clear, interactiveSend, setWorkingInterrupted, stopQueue])
+    const delivery = targetPtyId && backendChatDelivery(targetPtyId)
+    if (!delivery) {
+      interactiveSend.cancel()
+      return
+    }
+    const request = ++stopRequest.current
+    interactiveSend.cancel((ok) => {
+      if (!ok && request === stopRequest.current) {
+        setWorkingInterrupted(false)
+        delivery.onDeliverySettled(false)
+      }
+    })
+  }, [clear, interactiveSend, setWorkingInterrupted, stopQueue, targetPtyId])
   return { messageQueue, stopAgent }
 }

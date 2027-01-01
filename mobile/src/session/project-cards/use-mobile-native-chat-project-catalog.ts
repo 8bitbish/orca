@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { cachedHostRepos, cachedHostWorktrees } from '../../host-screen/catalog/host-list-queries'
+import { cachedHostCatalog, cachedHostRepos } from '../../host-screen/catalog/host-list-queries'
 import { hostRepoCatalogSnapshotRead } from '../../host-screen/host-screen-operations'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { ConnectionState } from '../../transport/connection/connection-state'
@@ -27,7 +27,7 @@ function seededRepos(queryClient: QueryClient, hostId: string): MobileNativeChat
 }
 
 function seededWorktrees(queryClient: QueryClient, hostId: string): Worktree[] {
-  return (cachedHostWorktrees(queryClient, hostId) ?? []).filter(
+  return (cachedHostCatalog(queryClient, hostId)?.worktrees ?? []).filter(
     (row): row is Worktree =>
       typeof row === 'object' &&
       row !== null &&

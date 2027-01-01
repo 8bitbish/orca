@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import {
-  isWordlessProviderFrame,
-  type ProviderFrameRowText
-} from './transcript/notices/native-chat-provider-frame-summary'
+import { isWordlessProviderFrame } from './transcript/notices/native-chat-provider-frame-summary'
+
+type ProviderFrameRowText = Parameters<typeof isWordlessProviderFrame>[0]
 
 function frameRow(provider: string, kind: string, extra: Partial<ProviderFrameRowText> = {}) {
   return { text: `${provider} · ${kind}`, providerFrame: { provider, kind }, ...extra }

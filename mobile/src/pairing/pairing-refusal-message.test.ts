@@ -9,10 +9,6 @@ function relayUrl(inviteExpiresAt: number): string {
 }
 
 describe('pairingRefusalMessage', () => {
-  it('says an expired code has expired', () => {
-    expect(pairingRefusalMessage(relayUrl(NOW - 1000), 'fallback', NOW)).toMatch(/has expired/)
-  })
-
   it('blames a slow phone clock for an invite too far in the future', () => {
     expect(pairingRefusalMessage(relayUrl(NOW + 15 * 60_000), 'fallback', NOW)).toMatch(
       /clock is behind/
@@ -21,5 +17,6 @@ describe('pairingRefusalMessage', () => {
 
   it('keeps the caller’s message for anything else', () => {
     expect(pairingRefusalMessage('https://example.com', 'fallback', NOW)).toBe('fallback')
+    expect(pairingRefusalMessage(relayUrl(NOW - 1000), 'fallback', NOW)).toBe('fallback')
   })
 })

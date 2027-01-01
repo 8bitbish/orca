@@ -2,13 +2,13 @@ import { useContext } from 'react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
-import { isNativeChatThoughtMarker } from '../../../../../../shared/native-chat-thought-marker'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import { isNativeChatThoughtMarker } from '#shared/native-chat-thought-marker'
 import {
   nativeChatReasoningDisclosureKey,
   nativeChatReasoningHeadline,
   type NativeChatReasoningHeadline
-} from '../../../../../../shared/native-chat/transcript/row-content/native-chat-reasoning-row'
+} from '#shared/native-chat/transcript/row-content/native-chat-reasoning-row'
 import { deriveNativeChatRowContent } from '#shared/native-chat/transcript/row-content/native-chat-row-content'
 import { NativeChatReasoningBody } from './NativeChatReasoningDisclosure'
 import { NativeChatTimelineRightSlot } from '../events/native-chat-timeline-row'

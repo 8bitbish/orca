@@ -3,7 +3,6 @@ import type { NativeChatMessage } from '../../../../../src/shared/native-chat/na
 import {
   findLandedImagePreviewEchoes,
   findLandedUnconfirmedSends,
-  type PendingImagePreviewEcho,
   type UnconfirmedSend
 } from './drafts/mobile-native-chat-draft-reconcile'
 import {
@@ -11,6 +10,8 @@ import {
   normalizeNativeChatUserText as normalizeReconcileText
 } from '../../../../../src/shared/native-chat/transcript/images/native-chat-image-transcript-markers'
 import { matchNativeChatPendingSends } from '../../../../../src/shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
+
+type PendingImagePreviewEcho = Parameters<typeof findLandedImagePreviewEchoes>[0]['pending'][number]
 
 function landedImagePreviews(messages: NativeChatMessage[], entries: PendingImagePreviewEcho[]) {
   const echoRows = normalizeImageTranscriptMessages(messages)

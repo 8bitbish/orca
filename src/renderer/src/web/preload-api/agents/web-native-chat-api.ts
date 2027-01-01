@@ -2,16 +2,16 @@ import type {
   NativeChatApi,
   NativeChatAppendedMessages
 } from '../../../../../preload/api/native-chat/native-chat-api'
-import { buildNativeChatUnsubscribe } from '../../../../../shared/native-chat/transcript/streaming/native-chat-stream-unsubscribe'
-import { parseNativeChatSlackHref } from '../../../../../shared/native-chat-slack-href'
-import { parseNativeChatSlackImageResult } from '../../../../../shared/native-chat-slack-image-contract'
+import { buildNativeChatUnsubscribe } from '#shared/native-chat/transcript/streaming/native-chat-stream-unsubscribe'
+import { parseNativeChatSlackHref } from '#shared/native-chat-slack-href'
+import { parseNativeChatSlackImageResult } from '#shared/native-chat-slack-image-contract'
 import {
   EMPTY_NATIVE_CHAT_SLACK_NAMES,
   parseNativeChatSlackNamesResult
-} from '../../../../../shared/native-chat-slack-names-contract'
-import { buildNativeChatSlackLinks } from '../../../../../shared/native-chat-slack-links'
-import { parseNativeChatLinkPreviewResult } from '../../../../../shared/native-chat-link-preview-contract'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+} from '#shared/native-chat-slack-names-contract'
+import { buildNativeChatSlackLinks } from '#shared/native-chat-slack-links'
+import { parseNativeChatLinkPreviewResult } from '#shared/native-chat-link-preview-contract'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   parseRuntimeNativeChatReadSessionResult,
   parseRuntimeNativeChatTurnLifecycle

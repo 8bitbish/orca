@@ -37,7 +37,7 @@ function streamScope(frame: Record<string, unknown>): string | null {
 
 export type ClaudeStreamedThinking = ReturnType<typeof createClaudeStreamedThinking>
 
-export type ClaudeReasoningFinal = {
+type ClaudeReasoningFinal = {
   identity: AgentJournalItemIdentity
   body: AgentJournalMessageItem
   startedAt?: number

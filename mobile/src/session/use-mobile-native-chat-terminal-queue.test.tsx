@@ -58,7 +58,7 @@ describe('useMobileNativeChatTerminalQueue', () => {
   let result: Result | null = null
   let streamListener: ((frame: unknown) => void) | null = null
   let composer = ''
-  const acceptSend = vi.fn()
+  const showSend = vi.fn()
   const clearDraftForSend = vi.fn()
   const onSendError = vi.fn()
   let tail = 'm0'
@@ -89,7 +89,7 @@ describe('useMobileNativeChatTerminalQueue', () => {
       scopeKey: 'host\0wt\0tab',
       messages,
       captureSendOrigin,
-      acceptSend,
+      showSend,
       clearDraftForSend,
       setComposerText: (next) => {
         composer = typeof next === 'function' ? next(composer) : next
@@ -120,7 +120,7 @@ describe('useMobileNativeChatTerminalQueue', () => {
     clearQueuedImagePreviewsForTests()
     composer = ''
     tail = 'm0'
-    for (const mock of [acceptSend, clearDraftForSend, onSendError, sendRequest]) {
+    for (const mock of [showSend, clearDraftForSend, onSendError, sendRequest]) {
       mock.mockReset()
     }
     captureSendOrigin.mockClear()
@@ -143,8 +143,13 @@ describe('useMobileNativeChatTerminalQueue', () => {
     // The transcript row lands before the host reports delivery.
     tail = 'm1'
     await emit({ type: 'delivered', item: item('a', 'queued one') })
-    expect(acceptSend).toHaveBeenCalledTimes(1)
-    expect(acceptSend).toHaveBeenCalledWith(sendOrigin('queued one', 'm0'), 'queued one', undefined)
+    expect(showSend).toHaveBeenCalledTimes(1)
+    expect(showSend).toHaveBeenCalledWith(
+      'queued-a',
+      sendOrigin('queued one', 'm0'),
+      'queued one',
+      undefined
+    )
   })
 
   it('shows the stack only while the host holds something', async () => {
@@ -231,6 +236,8 @@ describe('useMobileNativeChatTerminalQueue', () => {
     expect(routed).toBe('queued')
     expect(clearDraftForSend).toHaveBeenCalledTimes(1)
     await emit({ type: 'delivered', item: item('img', 'look', { imagePaths: ['/host/a.png'] }) })
-    expect(acceptSend).toHaveBeenCalledWith(expect.anything(), 'look', ['file:///phone/a.png'])
+    expect(showSend).toHaveBeenCalledWith('queued-img', expect.anything(), 'look', [
+      'file:///phone/a.png'
+    ])
   })
 })
